@@ -75,7 +75,7 @@ async function confirmDelete() {
   <main class="app-screen">
     <!-- Seitenkopf mit Zurück-Button -->
     <header class="app-page-header">
-      <button class="app-back-button" type="button" @click="$emit('changeView', 'home')">
+      <button class="app-back-button" type="button" @click="$router.push('/')">
         ←
       </button>
 

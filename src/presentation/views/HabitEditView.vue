@@ -185,7 +185,7 @@ async function handleUpdate() {
       <button
         class="app-back-button"
         type="button"
-        @click="isEditingForm ? backToSelection() : $emit('changeView', 'home')"
+        @click="isEditingForm ? backToSelection() : $router.push('/')"
       >
         &larr;
       </button>

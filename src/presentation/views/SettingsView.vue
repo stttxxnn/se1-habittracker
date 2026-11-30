@@ -20,7 +20,7 @@ defineEmits<{
       <button
         class="app-back-button"
         type="button"
-        @click="$emit('changeView', 'home')"
+        @click="$router.push('/')"
       >
         ←
       </button>

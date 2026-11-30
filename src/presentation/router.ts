@@ -3,19 +3,17 @@ import HabitCreateView from '@/presentation/views/HabitCreateView.vue'
 import HabitEditView from '@/presentation/views/HabitEditView.vue'
 import HabitDeleteView from '@/presentation/views/HabitDeleteView.vue'
 import SettingsView from '@/presentation/views/SettingsView.vue'
-// import CalendarView from '@/presentation/views/CalendarView.vue'
 import AnalyticsView from '@/presentation/views/AnalyticsView.vue'
 
-import { createMemoryHistory, createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   { path: '/', component: HomeView },
   { path: '/settings', component: SettingsView },
   { path: '/analytics', component: AnalyticsView },
-  //needs id (dynamic route matching)
   //in create case, id wouldnt be created till habit is created,
-  //temp id-session?
-  //or warn user about unsaved changes
+  //warn user about unsaved changes?
+  //https://router.vuejs.org/guide/advanced/navigation-guards.html - also useful for authent...
   //DEFINE CHILDREN
   {
     path: '/habit/create',
