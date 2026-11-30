@@ -2,38 +2,33 @@
 // Zentrale UI-Texte für die Navigationslabels
 import labels from '@/presentation/locales/en.json'
 
-// Aktuell aktive View, um den passenden Tab hervorzuheben
-defineProps<{
-  currentView: string
-}>()
-
-// Event zum Wechseln zwischen den Views
-defineEmits<{
-  changeView: [view: string]
-}>()
 </script>
 
-<!--https://router.vuejs.org/guide/essentials/active-links.html-->
 <template>
   <!-- Wiederverwendbare untere Navigation für die wichtigsten App-Bereiche -->
   <nav class="bottom-nav">
-    <button
-      type="button"
-      :class="{ active: currentView === 'analytics' }"
-      @click="$router.push('/analytics')"
-    >
-      <span class="nav-icon">⌁</span>
-      <span>{{ labels.navigation.analytics }}</span>
-    </button>
-
-    <button
-      type="button"
-      :class="{ active: currentView === 'home' }"
-      @click="$router.push('/')"
-    >
+    <!--v-slot="{ navigate, isActive, isExactActive }">-->
+    <router-link to="/analytics" custom v-slot="{navigate, isActive}">
+      <button
+        type="button"
+        :class="{'active': isActive}"
+        @click="navigate"
+      >
+        <span class="nav-icon">⌁</span>
+        <span>{{ labels.navigation.analytics }}</span>
+      </button>
+    </router-link>
+    
+    <router-link to="/" custom v-slot="{navigate, isActive}">
+      <button
+        type="button"
+        :class="{'active': isActive}"
+        @click="navigate"
+      >
       <span class="nav-icon">⌂</span>
       <span>{{ labels.navigation.home }}</span>
-    </button>
+      </button>
+    </router-link>
   </nav>
 </template>
 
@@ -66,6 +61,7 @@ defineEmits<{
     cursor: pointer;
 }
 
+/*https://router.vuejs.org/guide/essentials/active-links.html-->*/
 /* Hervorhebung des aktuell aktiven Tabs */
 .bottom-nav button.active {
     color: #7437d8;

@@ -37,6 +37,8 @@ export const router = createRouter({
   routes,
 })
 
+//TODO: edit view has 2 zustände: liste mit allen habits und edit von einer habit.
+//breakdown those 2 zustände
 export function habit_edit_route(id?: string) {
   router.push({name:"habit_edit", params: {id: id}})
 }

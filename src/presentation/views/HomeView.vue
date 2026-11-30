@@ -7,9 +7,6 @@ import BottomNav from '@/presentation/components/BottomNav.vue'
 import { router, habit_edit_route } from '../router'
 import { Weekday } from '@/domain/models/Habit'
 
-defineProps<{ currentView: string }>()
-const emit = defineEmits<{ changeView: [view: string] }>()
-
 type WeekDay = { id: number; label: string; dayIndex: number }
 type User = { id: number; name: string }
 type HomeStats = { streakDays: number; habitsCount: number; vicesCount: number }
@@ -211,14 +208,12 @@ function handleEdit(habit: import('@/domain/models/Habit').Habit) {
   //do not set here habit to edit,
   //in change view get habit id and set THERE
   habit_edit_route(habit.id);
-  emit('changeView', 'habitEdit')
 }
 
   //
 function handleOpenEditSelection() {
   habitStore.clearHabitToEdit()
   habit_edit_route();
-  emit('changeView', 'habitEdit')
 }
 
 // Beim Verlassen der View: Timer aufräumen
@@ -310,7 +305,7 @@ onUnmounted(() => {
         labels.home.deleteHabit }}</button>
     </section>
 
-    <BottomNav :current-view="currentView" @changeView="$emit('changeView', $event)" />
+    <BottomNav/>
   </main>
 </template>
 
