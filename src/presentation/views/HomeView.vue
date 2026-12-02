@@ -4,7 +4,7 @@ import labels from '@/presentation/locales/en.json'
 import { useHabitStore } from '@/presentation/stores/habitStore'
 import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
-import { router, habit_edit_route } from '../router'
+import { habit_edit_route, habit_selection_edit_route } from '../router'
 import { Weekday } from '@/domain/models/Habit'
 
 type WeekDay = { id: number; label: string; dayIndex: number }
@@ -203,18 +203,17 @@ onMounted(async () => {
   clockTimer = window.setInterval(() => { now.value = new Date() }, 60_000)
 })
 
-function handleEdit(habit: import('@/domain/models/Habit').Habit) {
+/*function handleEdit(habit: import('@/domain/models/Habit').Habit) {
   habitStore.setHabitToEdit(habit)
   //do not set here habit to edit,
   //in change view get habit id and set THERE
-  habit_edit_route(habit.id);
 }
 
   //
 function handleOpenEditSelection() {
   habitStore.clearHabitToEdit()
-  habit_edit_route();
-}
+  habit_selection_edit_route();
+}*/
 
 // Beim Verlassen der View: Timer aufräumen
 onUnmounted(() => {
@@ -275,7 +274,7 @@ onUnmounted(() => {
               : (habit.scheduledTime ? normalizeTime(habit.scheduledTime) : '–') }}
           </span>
           <span class="habit-name">{{ habit.title }}</span>
-          <button class="habit-action-btn" type="button" @click="handleEdit(habit)" title="Bearbeiten">✎</button>
+          <button class="habit-action-btn" type="button" @click="habit_edit_route(habit.id);" title="Bearbeiten">✎</button>
           <button class="habit-action-btn" type="button" @click="habitStore.deleteHabit(habit.id)"
             title="Löschen">×</button>
           <input type="checkbox" class="habit-checkbox" :checked="isHabitDone(habit.id)" :aria-label="habit.title"
@@ -299,7 +298,7 @@ onUnmounted(() => {
       <h2 class="app-section-title">{{ labels.home.habitManagement }}</h2>
       <button class="app-action-button" type="button" @click="$router.push({name: 'habit_create'})">⊞ {{
         labels.home.createHabit }}</button>
-      <button class="app-action-button" type="button" @click="handleOpenEditSelection">✎ {{ labels.home.editHabit
+      <button class="app-action-button" type="button" @click="habit_selection_edit_route()">✎ {{ labels.home.editHabit
       }}</button>
       <button class="app-action-button" type="button" @click="$router.push({name: 'habit_delete'})">🗑 {{
         labels.home.deleteHabit }}</button>

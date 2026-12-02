@@ -1,6 +1,7 @@
 import HomeView from '@/presentation/views/HomeView.vue'
 import HabitCreateView from '@/presentation/views/HabitCreateView.vue'
 import HabitEditView from '@/presentation/views/HabitEditView.vue'
+import HabitSelectionEditView from '@/presentation/views/HabitSelectionEditView.vue'
 import HabitDeleteView from '@/presentation/views/HabitDeleteView.vue'
 import SettingsView from '@/presentation/views/SettingsView.vue'
 import AnalyticsView from '@/presentation/views/AnalyticsView.vue'
@@ -21,12 +22,17 @@ const routes = [
     component: HabitCreateView
   },
   {
-    path: '/habit/edit/:id?',
+    path: '/habit/edit/:id',
     name: 'habit_edit',
     component: HabitEditView,
   },
   {
-    path: '/habit/delete',
+    path: '/habit/edit/',
+    name: 'habit_selection_edit',
+    component: HabitSelectionEditView,
+  },
+  {
+    path: '/habit/delete/',
     name: 'habit_delete',
     component: HabitDeleteView
   }, 
@@ -34,11 +40,15 @@ const routes = [
 
 export const router = createRouter({
   history: createWebHistory(), //html5 mode, shows full url
-  routes,
+  routes, strict:true
 })
 
 //TODO: edit view has 2 zustände: liste mit allen habits und edit von einer habit.
 //breakdown those 2 zustände
-export function habit_edit_route(id?: string) {
+export function habit_edit_route(id: string) {
   router.push({name:"habit_edit", params: {id: id}})
+}
+
+export function habit_selection_edit_route() {
+  router.push({name:"habit_selection_edit"})
 }

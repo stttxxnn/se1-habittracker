@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import labels from '@/presentation/locales/en.json'
 import { useHabitStore } from '@/presentation/stores/habitStore'
 import type { Habit } from '@/domain/models/Habit'
+import { habit_selection_edit_route, router } from '../router'
+import { useRoute } from 'vue-router'
 
 const iconOptions = [
   { value: 'reading', symbol: labels.habitCreate.icons.reading },
@@ -43,15 +45,12 @@ const colorOptions = [
   { name: labels.habitCreate.colors.brown, value: '#9a6324' },
   { name: labels.habitCreate.colors.navy, value: '#000075' }
 ]
-
-const emit = defineEmits<{
-  changeView: [view: string]
-}>()
-
 const habitStore = useHabitStore()
+const route = useRoute()
 
-const selectedHabit = ref<Habit | null>(habitStore.habitToEdit)
-const isEditingForm = ref(Boolean(habitStore.habitToEdit))
+const selectedHabit = computed(() => habitStore.habitToEdit)
+//const selectedHabit = ref<Habit | null>(habitStore.habitToEdit)
+//const isEditingForm = ref(Boolean(habitStore.habitToEdit))
 
 const editTitle = ref(habitStore.habitToEdit?.title ?? '')
 const selectedPeriodicity = ref('')
@@ -78,9 +77,11 @@ const validationErrors = ref({
 })
 
 onMounted(async () => {
-  await habitStore.loadAllHabits()
-
+  const habitId = route.params.id as string
+  //await habitStore.loadAllHabits()
+  await habitStore.setHabitToEdit(habitId)
   if (selectedHabit.value) {
+    console.log("MEOW ", selectedHabit.value)
     fillFormFromHabit(selectedHabit.value)
   }
 })
@@ -92,6 +93,11 @@ function clearValidationErrors() {
     weekdays: '',
     duration: ''
   }
+}
+
+function onBackArrowClearSelectedHabit(){
+  habitStore.clearHabitToEdit()
+  habit_selection_edit_route()
 }
 
 function validateForm(): boolean {
@@ -128,7 +134,7 @@ function validateForm(): boolean {
 }
 
 function fillFormFromHabit(habit: Habit) {
-  selectedHabit.value = habit
+  //selectedHabit.value = habit
   editTitle.value = habit.title
 
   // Gespeicherte Werte vorausfüllen — falls noch nicht vorhanden: leerer Default
@@ -144,21 +150,11 @@ function fillFormFromHabit(habit: Habit) {
   clearValidationErrors()
 }
 
-function startEditingHabit(habit: Habit) {
-  fillFormFromHabit(habit)
-  habitStore.setHabitToEdit(habit)
-  isEditingForm.value = true
-  window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-}
-
-function backToSelection() {
-  isEditingForm.value = false
-  clearValidationErrors()
-  window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-}
-
 async function handleUpdate() {
-  if (!selectedHabit.value || !validateForm()) return
+  if (!selectedHabit.value || !validateForm()) {
+    console.log("HAHA")
+    return
+  }
 
   await habitStore.updateHabit(selectedHabit.value.id, {
     title: editTitle.value.trim(),
@@ -174,7 +170,7 @@ async function handleUpdate() {
   })
 
   if (!habitStore.error) {
-    emit('changeView', 'home')
+    router.push("/");
   }
 }
 </script>
@@ -185,13 +181,13 @@ async function handleUpdate() {
       <button
         class="app-back-button"
         type="button"
-        @click="isEditingForm ? backToSelection() : $router.push('/')"
+        @click="onBackArrowClearSelectedHabit()"
       >
         &larr;
       </button>
 
       <h1 class="app-page-title">
-        {{ isEditingForm ? labels.habitEdit.title : labels.habitEdit.selectTitle }}
+        {{ labels.habitEdit.title}}
       </h1>
     </header>
 
@@ -205,41 +201,6 @@ async function handleUpdate() {
       </button>
     </div>
 
-    <template v-if="!isEditingForm">
-      <section class="app-card edit-selection-card">
-        <h2 class="app-section-title">{{ labels.habitDelete.habitsLabel }}</h2>
-
-        <p v-if="habitStore.isLoading" class="edit-status">
-          Loading habits...
-        </p>
-
-        <p v-else-if="habitStore.error" class="edit-error">
-          {{ habitStore.error }}
-        </p>
-
-        <p v-else-if="habitStore.habits.length === 0" class="edit-status">
-          {{ labels.habitEdit.empty }}
-        </p>
-
-        <ul v-else class="edit-list">
-          <li
-            v-for="habit in habitStore.habits"
-            :key="habit.id"
-            class="edit-list-row"
-          >
-            <button
-              class="edit-list-button"
-              type="button"
-              @click="startEditingHabit(habit)"
-            >
-              {{ habit.title }}
-            </button>
-          </li>
-        </ul>
-      </section>
-    </template>
-
-    <template v-else>
       <section class="app-card">
         <form class="app-form" novalidate @submit.prevent="handleUpdate">
           <label class="app-label">
@@ -503,7 +464,6 @@ async function handleUpdate() {
           </label>
         </div>
       </dialog>
-    </template>
   </main>
 </template>
 

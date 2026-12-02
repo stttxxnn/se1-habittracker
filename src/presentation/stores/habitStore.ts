@@ -128,17 +128,35 @@ export const useHabitStore = defineStore('habit', () => {
   }
 
   // Setzt das Habit das bearbeitet werden soll (vor Navigation zu HabitEditView)
-  function setHabitToEdit(habit: Habit) { habitToEdit.value = habit }
+  async function setHabitToEdit(habitId: string) {
+    isLoading.value = true
+    error.value = null
+
+    try {
+        habitToEdit.value = await useCases.getHabit.execute(habitId)
+    } catch (err) {
+        error.value = err instanceof Error
+            ? err.message
+            : 'Fehler beim Laden'
+
+        habitToEdit.value = null
+    } finally {
+        isLoading.value = false
+    }
+  }
+  //function setHabitToEdit(habit: Habit) { habitToEdit.value = habit }
   function clearHabitToEdit() { habitToEdit.value = null }
-  function setHabits(newHabits: Habit[]) { habits.value = newHabits }
+  //function setHabits(newHabits: Habit[]) { habits.value = newHabits }
 
   return {
     habits, habitsCompletionsToday,
-    isLoading, error, habitToEdit,
+    isLoading, error,
+    habitToEdit,
     completedHabitIds, hiddenHabitIds,
     loadHabit, loadAllHabits, createHabit,
     updateHabit, deleteHabit,
     toggleCompletion, loadCompletionsForToday,
-    setHabitToEdit, clearHabitToEdit, setHabits
+    setHabitToEdit, clearHabitToEdit, 
+    //setHabits
   }
 })
