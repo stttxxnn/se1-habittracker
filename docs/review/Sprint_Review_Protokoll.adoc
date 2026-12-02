@@ -70,30 +70,29 @@ Sprint:: 2
 Datum:: 29. April - 26. Mai 2026
 
 === Sprint-Ziel
-* Ziel: [im Team ergänzen – z. B. „Technologie-Stack und Architektur festlegen, fachliche Grundlagen dokumentieren“]
-* Status: [Erreicht / Teilweise erreicht / Nicht erreicht]
+* Ziel: Technologie-Stack in Spikes untersuchen, die fachlichen Grundlagen (Glossar, Domänenmodell) dokumentieren und die technische Basis für Frontend und Backend vorbereiten.
+* Status: Teilweise erreicht – Glossar und Domänenmodell wurden im Sprint erarbeitet; Spikes, Tech-Stories und die Architekturentscheidungen wurden erst zu Beginn von Sprint 3 abgeschlossen (Issues #22–#25 und #32 geschlossen zwischen 2. und 15. Juni, ADR-001/002/004/005 vom 28. Mai), das Systemkontext-Diagramm (#29) erst im November.
 
 === Gezeigte Ergebnisse
 * Gezeigte Artefakte:
-** Spikes zum Technologie-Stack sowie zu Frontend, State Management und Programmiersprache – #25, #32 (Grundlage für ADR-001, ADR-002)
-** Glossar und Domänenmodell – #24
-** Systemkontext-Diagramm – #29
-** Tech-Stories Frontend-Basis und Infrastruktur/Backend-Build – #22, #23
+** Spikes zum Technologie-Stack sowie zu Frontend, State Management und Programmiersprache – #25, #32 (begonnen, abgeschlossen Anfang Sprint 3)
+** Glossar und Domänenmodell mit Begriffs- und Entitätsbeschreibungen – #24
+** Tech-Stories Frontend-Basis und Infrastruktur/Backend-Build angelegt – #22, #23 (umgesetzt in Sprint 3)
 ** Personas im UX-Konzept überarbeitet, Dokument-Titel auf `\{project-name}` umgestellt (Hinweis Coach, #18)
 * Links zu Nachweisen: `docs/product/domain_glossary.adoc`, `docs/technical/architecture.adoc`, Project Board „HabitTracker Board“ (Sprint 2)
 
 === Feedback
 * Positiv: [im Team ergänzen]
-* Bedenken: [im Team ergänzen]
+* Bedenken: Hinweis des Coaches vom 28. April (#18): Dokumenttitel über das Attribut `\{project-name}` setzen und Dokumente nicht direkt im GitHub-Web-Editor bearbeiten, da dort keine Vorschau möglich ist und so Fehler entstehen. In Sprint 2 umgesetzt (Commit vom 8. Mai).
 * Offene Fragen: [im Team ergänzen]
 
 === Entscheidungen
-* Zentrale Entscheidung(en): Vue 3 mit TypeScript und Pinia, hexagonale Architektur im Client (ADR-001, ADR-002)
-* Wichtige Trade-offs: [im Team ergänzen]
+* Zentrale Entscheidung(en): Spring Boot als Backend verworfen (ADR-003, 22. Mai) – zu viel Boilerplate und Einarbeitung; Backend-as-a-Service als Alternative
+* Wichtige Trade-offs: Entwicklungsgeschwindigkeit vor eigener Kontrolle über das Backend – ein eigenes Spring-Boot-Backend hätte zu viel Einarbeitung und Boilerplate gekostet (ADR-003)
 
 === Nächste Schritte
-* Folgeaktionen: [im Team ergänzen]
-* Fokus für den nächsten Sprint: Walking Skeleton und erste Funktionen umsetzen
+* Folgeaktionen: Spikes abschließen und die Architekturentscheidungen als ADRs festhalten (umgesetzt am 28. Mai)
+* Fokus für den nächsten Sprint: Architektur festlegen, Spikes abschließen und einen Walking Skeleton umsetzen
 
 === Reflexion
 - Wichtigste Erkenntnis: [im Team ergänzen]
@@ -108,15 +107,17 @@ Sprint:: 3
 Datum:: 27. Mai - 23. Juni 2026
 
 === Sprint-Ziel
-* Ziel: [im Team ergänzen – z. B. „Walking Skeleton zu einer nutzbaren Habit-Verwaltung ausbauen“]
-* Status: [Erreicht / Teilweise erreicht / Nicht erreicht]
+* Ziel: Architektur festlegen und vom Walking Skeleton zu einer nutzbaren Habit-Verwaltung kommen: Habits anlegen, bearbeiten, löschen und in der Tagesübersicht anzeigen.
+* Status: Teilweise erreicht – CRUD, Tagesübersicht mit Timeline und alle Habit-Felder sind fertig; offen blieben Login und Row Level Security (#49), Typgenerierung (#30), Offline-Sync (#31), der Kalender (Branch `Kalender_#13`) und Teile von #17 (geschlossen im Oktober).
 
 === Gezeigte Ergebnisse
 * Gezeigte Artefakte: lauffähige Vue-App mit Supabase-Anbindung in hexagonaler Architektur
-** Habits anlegen, bearbeiten und löschen (CRUD) – PR #62, #72, #73, #74
+** Architekturentscheidungen: hexagonale Architektur, Vue 3 mit TypeScript und Pinia, Supabase, Offline-First (ADR-001, -002, -004, -005 vom 28. Mai)
+** Walking Skeleton: Domäne, Ports, Supabase-Adapter (#41, #42, #47, #48) – PR #62
+** Habits anlegen, bearbeiten und löschen (CRUD) – #60, #61, PR #72, #73, #74
 ** Tagesübersicht mit Timeline, Filter nach Periodizität und Wochentag – PR #76
 ** Habit-Modell mit allen Formularfeldern (Uhrzeit, Dauer, Farbe, Icon, Grund) – PR #78
-** ADR-003 (Spring Boot verworfen zugunsten Supabase) – PR #63
+** ADR-003 nachgetragen – PR #63
 ** UX-Konzept und Domänenmodell mit dem Produktkern abgeglichen – PR #79, #80
 * Links zu Nachweisen: https://github.com/stttxxnn/se1-habittracker/pulls?q=is%3Apr+merged%3A2026-05-27..2026-06-23
 
@@ -126,15 +127,15 @@ Datum:: 27. Mai - 23. Juni 2026
 * Offene Fragen: [im Team ergänzen]
 
 === Entscheidungen
-* Zentrale Entscheidung(en): Supabase als Backend-as-a-Service statt eigenem Backend (ADR-003, ADR-004)
+* Zentrale Entscheidung(en): Supabase als Backend-as-a-Service statt eigenem Backend (ADR-004); hexagonale Architektur im Client (ADR-001)
 * Wichtige Trade-offs: Login und Row Level Security für den Walking Skeleton bewusst zurückgestellt (#49)
 
 === Nächste Schritte
-* Folgeaktionen: [im Team ergänzen]
-* Fokus für den nächsten Sprint: [im Team ergänzen]
+* Folgeaktionen: offene Punkte als Issues im Backlog belassen (#30, #31, #49); Kalender-Branch nicht gemergt
+* Fokus für den nächsten Sprint: Sprint 4 in SE2 – Weiterentwicklung des Produkts mit Design-Impact-Analyse
 
 === Reflexion
-- Wichtigste Erkenntnis: [im Team ergänzen]
+- Wichtigste Erkenntnis: Ein Großteil der Arbeit wurde in der letzten Sprintwoche parallel umgesetzt und gemergt (13. bis 21. Juni). Das führte zu Merge-Konflikten (z. B. 20. Juni in `HomeView`) und knapper Abstimmung; Aufgaben sollten früher im Sprint integriert werden.
 - Größte Überraschung: [im Team ergänzen]
 
 '''
@@ -161,9 +162,9 @@ Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
 * Links zu Nachweisen: `docs/design-analysis/`, `docs/technical/technical-debt.adoc`, Project Board „HabitTracker Board“
 
 === Feedback
-* Positiv: [im Team ergänzen]
-* Bedenken: [im Team ergänzen]
-* Offene Fragen: [im Team ergänzen]
+* Positiv: Product Owner im Review von PR #97: Der Fund des seit Wochen kaputten Builds (`vue-tsc` 1.8 mit TypeScript 5.9) war der wichtigste Beitrag des PRs; die Streak-Berechnung passt inhaltlich.
+* Bedenken: Feature, Build-Reparatur und Datums-Bugfix gehörten in getrennte Pull Requests; die beiden Fixes hätten unabhängig sofort nach `main` gehört (PR #97).
+* Offene Fragen: Anzeige der Streak geklärt: längste aktuelle Streak aller Habits oben, „New Record“ erst ab 3 Tagen (gleiche Schwelle wie die Flammen-Animation).
 
 === Entscheidungen
 * Zentrale Entscheidung(en): Streak wird aus den gespeicherten Haken berechnet statt als Spalte gespeichert (`design.adoc`, „Streak berechnen statt speichern“)
@@ -175,5 +176,5 @@ Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
 * Fokus für den nächsten Sprint: Sprint 5 „Qualitätsgesichertes Produkt“ – Produktrisiken bewerten und durch Tests nachweisen
 
 === Reflexion
-- Wichtigste Erkenntnis: [im Team ergänzen – Vorschlag: Ohne automatische Prüfung im PR fiel weder der kaputte Build noch der in den falschen Branch gemergte PR #96 auf]
+- Wichtigste Erkenntnis: Ohne automatische Prüfung im Pull Request fiel weder der kaputte Build noch der versehentlich in `feature/dashboard-progress` statt `main` gemergte PR #96 auf. Daraus entstand die Tech-Story für eine CI-Pipeline (#99).
 - Größte Überraschung: [im Team ergänzen]
