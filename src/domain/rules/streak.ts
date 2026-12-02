@@ -10,6 +10,15 @@ export type StreakResult = {
   best: number    // Rekord (längste Streak bisher)
 }
 
+// Ab dieser Länge ist eine Streak ein Meilenstein: Flammen-Animation (#15) und Rekord-Hinweis
+export const MILESTONE_STREAK_DAYS = 3
+
+// Fachliche Regel: Wird „New Record“ angezeigt?
+// Nur wenn die aktuelle Streak den Meilenstein erreicht und mindestens so lang ist wie der Rekord.
+export function isNewRecord(current: number, best: number): boolean {
+  return current >= MILESTONE_STREAK_DAYS && current >= best
+}
+
 // Regeln aus der Design-Impact-Analyse #84:
 // R1: pro Tag zählt nur ein Haken
 // R2: Streak = eingeplante Tage in Folge mit Haken

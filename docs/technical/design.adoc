@@ -253,7 +253,7 @@ Haken an Tagen in der Zukunft werden ignoriert. Das heutige Datum wird als Param
 . Beim Start lädt der Store über `GetAllCompletionsService` alle abgehakten Tage (`getAllCompletions()` am `HabitRepositoryPort`, im Adapter `is_completed = true`).
 . Der Store hält sie je Habit in `completedDatesByHabit` und berechnet daraus `streaks` (je Habit `current` und `best`).
 . Beim Ab- oder Anhaken aktualisiert `toggleCompletion` die Historie direkt, die Streak wird ohne erneutes Laden neu berechnet.
-. Die Startseite zeigt die Streak je Habit und oben die längste aktuelle Streak aller Habits; Analytics zeigt die längste aktuelle Streak und „New Record“, wenn sie dem höchsten Rekord entspricht.
+. Die Startseite zeigt die Streak je Habit und oben die längste aktuelle Streak aller Habits; Analytics zeigt die längste aktuelle Streak und „New Record“, wenn sie mindestens 3 Tage (`MILESTONE_STREAK_DAYS`, gleiche Schwelle wie die Flammen-Animation aus #15) lang ist und dem höchsten Rekord entspricht (`isNewRecord`).
 
 [[streak-berechnen]]
 === Entwurfsentscheidung: Streak berechnen statt speichern

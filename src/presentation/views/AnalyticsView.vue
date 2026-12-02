@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import labels from '@/presentation/locales/en.json'
 import BottomNav from '@/presentation/components/BottomNav.vue'
 import { useHabitStore } from '@/presentation/stores/habitStore'
+import { isNewRecord as isRecord } from '@/domain/rules/streak'
 
 // Aktuell aktive View, um den passenden Tab in der Navigation hervorzuheben
 defineProps<{
@@ -23,7 +24,7 @@ const streakValue = computed(() =>
 const bestStreak = computed(() =>
   Math.max(0, ...Object.values(habitStore.streaks).map(s => s.best))
 )
-const isNewRecord = computed(() => streakValue.value > 0 && streakValue.value >= bestStreak.value)
+const isNewRecord = computed(() => isRecord(streakValue.value, bestStreak.value))
 
 onMounted(async () => {
   if (habitStore.habits.length === 0) await habitStore.loadAllHabits()

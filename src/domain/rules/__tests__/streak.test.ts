@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Habit } from '@/domain/models/Habit'
-import { calculateStreak } from '@/domain/rules/streak'
+import { calculateStreak, isNewRecord } from '@/domain/rules/streak'
 
 // Heute ist Dienstag, 03.11.2026 (lokale Zeit, wie in habitSchedule.test.ts)
 const TODAY = new Date(2026, 10, 3, 18, 30)
@@ -54,5 +54,28 @@ describe('calculateStreak', () => {
   it('zählt über die Zeitumstellung (25.10.2026) hinweg korrekt', () => {
     const dates = ['2026-10-24', '2026-10-25', '2026-10-26']
     expect(calculateStreak(habit(), dates, new Date(2026, 9, 26, 12)).current).toBe(3)
+  })
+})
+
+// Grenzwertanalyse um die Meilenstein-Schwelle (3 Tage): 2 | 3 | 4
+describe('isNewRecord', () => {
+  it('zeigt bei 2 Tagen keinen Rekord, auch wenn es der beste Wert ist (unter der Schwelle)', () => {
+    expect(isNewRecord(2, 2)).toBe(false)
+  })
+
+  it('zeigt bei genau 3 Tagen einen Rekord, wenn es der beste Wert ist (Grenzwert)', () => {
+    expect(isNewRecord(3, 3)).toBe(true)
+  })
+
+  it('zeigt bei 4 Tagen einen Rekord, wenn es der beste Wert ist', () => {
+    expect(isNewRecord(4, 4)).toBe(true)
+  })
+
+  it('zeigt keinen Rekord, wenn die aktuelle Streak unter dem bisherigen Rekord liegt', () => {
+    expect(isNewRecord(4, 5)).toBe(false)
+  })
+
+  it('zeigt ohne Streak keinen Rekord', () => {
+    expect(isNewRecord(0, 0)).toBe(false)
   })
 })
