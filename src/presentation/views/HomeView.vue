@@ -5,6 +5,7 @@ import { useHabitStore } from '@/presentation/stores/habitStore'
 import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
 import { Weekday } from '@/domain/models/Habit'
+import { getCompletionDate } from '@/domain/Services/getCompletionDate'
 
 defineProps<{ currentView: string }>()
 const emit = defineEmits<{ changeView: [view: string] }>()
@@ -135,7 +136,7 @@ function isHabitDone(id: string) { return completedHabitIds.value.has(id) }
 // move logik into toggleCompletion
 function toggleHabitDone(id: string) {
   const updated = new Set(completedHabitIds.value)
-  const today = new Date().toISOString().split('T')[0]
+  const today = getCompletionDate(new Date())
   if (updated.has(id)) {
     updated.delete(id)
     habitStore.toggleCompletion(id, today, false)
@@ -196,10 +197,10 @@ onMounted(async () => {
     await habitStore.loadAllHabits()
   }
   if (completedHabitIds.value.size === 0) {
-    await habitStore.loadCompletionsForToday(now.value.toISOString().slice(0,10))
+    await habitStore.loadCompletionsForToday(getCompletionDate(now.value))
     //currently completedHabitsIds is not removed *yet*
     completedHabitIds.value = new Set(habitStore.habitsCompletionsToday.map(completion => completion.habit_id)
-)
+    )
   }
   homeStats.value = { streakDays: 0, habitsCount: habitStore.habits.length, vicesCount: 0 }
   clockTimer = window.setInterval(() => { now.value = new Date() }, 60_000)
