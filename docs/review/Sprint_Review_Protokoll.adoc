@@ -63,6 +63,44 @@ Wie wichtig externe Abstimmung (z. B. mit dem Coach) ist, um Sicherheit über de
 
 '''
 
+== Sprint 2
+
+Team:: C1
+Sprint:: 2
+Datum:: 29. April - 26. Mai 2026
+
+=== Sprint-Ziel
+* Ziel: [im Team ergänzen – z. B. „Technologie-Stack und Architektur festlegen, fachliche Grundlagen dokumentieren“]
+* Status: [Erreicht / Teilweise erreicht / Nicht erreicht]
+
+=== Gezeigte Ergebnisse
+* Gezeigte Artefakte:
+** Spikes zum Technologie-Stack sowie zu Frontend, State Management und Programmiersprache – #25, #32 (Grundlage für ADR-001, ADR-002)
+** Glossar und Domänenmodell – #24
+** Systemkontext-Diagramm – #29
+** Tech-Stories Frontend-Basis und Infrastruktur/Backend-Build – #22, #23
+** Personas im UX-Konzept überarbeitet, Dokument-Titel auf `\{project-name}` umgestellt (Hinweis Coach, #18)
+* Links zu Nachweisen: `docs/product/domain_glossary.adoc`, `docs/technical/architecture.adoc`, Project Board „HabitTracker Board“ (Sprint 2)
+
+=== Feedback
+* Positiv: [im Team ergänzen]
+* Bedenken: [im Team ergänzen]
+* Offene Fragen: [im Team ergänzen]
+
+=== Entscheidungen
+* Zentrale Entscheidung(en): Vue 3 mit TypeScript und Pinia, hexagonale Architektur im Client (ADR-001, ADR-002)
+* Wichtige Trade-offs: [im Team ergänzen]
+
+=== Nächste Schritte
+* Folgeaktionen: [im Team ergänzen]
+* Fokus für den nächsten Sprint: Walking Skeleton und erste Funktionen umsetzen
+
+=== Reflexion
+- Wichtigste Erkenntnis: [im Team ergänzen]
+- Größte Überraschung: [im Team ergänzen]
+
+'''
+
 == Sprint 3
 
 Team:: C1
@@ -129,6 +167,7 @@ Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
 
 === Entscheidungen
 * Zentrale Entscheidung(en): Streak wird aus den gespeicherten Haken berechnet statt als Spalte gespeichert (`design.adoc`, „Streak berechnen statt speichern“)
+* Organisatorisch: Sprint-Ziel und Aufgabenverteilung im Teammeeting am 2. November festgelegt (Build und Fachlogik/Streak: Stan, Speichern der Haken #85: DertonP, Doku an den Code anpassen: Sofiia, Design-Impact-Analysen: Rohullah und Daniel); Scrum-Master-Rolle von Hannes an Stan übergeben
 * Wichtige Trade-offs: Ein Port für Habits und Completions statt zwei getrennter Ports, um den Durchstich zu beschleunigen (TD-S4-06)
 
 === Nächste Schritte
