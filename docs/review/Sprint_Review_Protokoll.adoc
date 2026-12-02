@@ -100,4 +100,4 @@ Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
 
 === Reflexion
 - Wichtigste Erkenntnis: Ohne automatische Prüfung im Pull Request fiel weder der kaputte Build noch der versehentlich in `feature/dashboard-progress` statt `main` gemergte PR #96 auf. Daraus entstand die Tech-Story für eine CI-Pipeline (#99).
-- Größte Überraschung: [im Team ergänzen]
+- Größte Überraschung: Im Sprint hat sich unser Team verändert: Zwei Leute sind ausgestiegen, Orwa ist neu dazugekommen und Stan hat die Rolle als Scrum Master übernommen. Außerdem hat uns die Analyse zur Streak gezeigt, dass vorher mehr umgebaut werden muss als gedacht. Die Haken wurden gar nicht gespeichert, und die Regeln steckten in der Ansicht statt in der Domäne. Mit so viel Vorarbeit hatten wir nicht gerechnet.
