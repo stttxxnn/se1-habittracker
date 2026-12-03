@@ -10,7 +10,7 @@ import BottomNav from '@/presentation/components/BottomNav.vue'
       <button
         class="app-back-button"
         type="button"
-        @click="$router.push('/')"
+        @click="$router.push({name:'home'})"
       >
         ←
       </button>

@@ -233,7 +233,7 @@ onUnmounted(() => {
           <p class="home-user-name">{{ user.name }}</p>
         </div>
       </div>
-      <button class="home-settings-button" type="button" @click="$router.push('/settings')">⚙</button>
+      <button class="home-settings-button" type="button" @click="$router.push({name:'settings'})">⚙</button>
     </header>
 
     <section class="home-stats">

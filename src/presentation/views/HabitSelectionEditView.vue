@@ -18,7 +18,7 @@ onMounted(async () => {
       <button
         class="app-back-button"
         type="button"
-        @click="$router.push('/')"
+        @click="$router.push({name:'home'})"
       >
         &larr;
       </button>

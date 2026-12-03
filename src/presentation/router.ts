@@ -9,9 +9,9 @@ import AnalyticsView from '@/presentation/views/AnalyticsView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  { path: '/', component: HomeView },
-  { path: '/settings', component: SettingsView },
-  { path: '/analytics', component: AnalyticsView },
+  { path: '/', name: 'home', component: HomeView },
+  { path: '/settings', name: 'settings', component: SettingsView },
+  { path: '/analytics', name: 'analytics', component: AnalyticsView },
   //in create case, id wouldnt be created till habit is created,
   //warn user about unsaved changes?
   //https://router.vuejs.org/guide/advanced/navigation-guards.html - also useful for authent...
