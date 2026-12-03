@@ -272,6 +272,32 @@ Eine klassische Online-Web-App (Online-First). Hierbei blockiert jeder Klick das
 Erhöhte logische Komplexität im Synchronisations-Layer. Bei der Netzwiederkehr muss ein Konfliktlösungs-Algorithmus greifen. Für den MVP-Stand definieren wir hierfür pragmatisch eine deterministische "Last-Write-Wins"-Strategie.
 |===
 
+=== ADR-006: Navigation auf Vue-Router umstellen
+
+[cols="1,3"]
+|===
+| *Status*
+| Akzeptiert
+
+| *Datum*
+| 26. November 2026
+
+| *Kontext*
+| Aktuell hält App.vue eine Variable currentView und entscheidet über eine Kette von v-if / v-else-if, welche View gerendert wird. Dadurch sind einzelne Ansichten nicht direkt über eine URL erreichbar und die Browser-Navigation (Zurück-Button und Neuladen) funktioniert nicht wie erwartet.
+
+| *Entscheidung*
+| Die Navigation der Anwendung von der manuellen View-Umschaltung auf vue-router umstellen.
+
+| *Alternativen*
+a|
+* Über den Variable `currentView` den View umschalten.
+* mit TypeScript und der Browser History API implementieren.
+* vue-router package (gewählte Lösung)
+
+| *Konsequenzen*
+| Jede View erhält eine eigene URL, man kann auch die bestimmte Habits durch URL aufrufen. Zurück-Button und Neuladen funktionieren dann wie erwartet. Die Navigation erfolgt über den Router. Die neue Views müssen dann in Router registriert werden.
+|===
+
 == Risiken & technische Schulden
 
 === Technische Risiken
