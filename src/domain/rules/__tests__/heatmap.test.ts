@@ -89,4 +89,24 @@ describe('buildHeatmap', () => {
       { date: '2026-11-03', completed: 1, scheduled: 2, level: 2 }, // ab hier beide eingeplant
     ])
   })
+
+  it('zählt ein Habit an seinem eigenen Erstellungstag als eingeplant, auch mit echter Uhrzeit', () => {
+    // Regression: createdAt hat eine echte Uhrzeit (z. B. 21 Uhr), "date" in der
+    // Tagesliste ist dagegen immer Mitternacht. Ein reiner createdAt <= date
+    // Vergleich würde den Habit an seinem eigenen Erstellungstag fälschlich aus
+    // "scheduled" herausfallen lassen, siehe Fundstelle in der Analytics-Heatmap.
+    const createdInTheEvening = habit({
+      id: 'created-same-day',
+      periodicity: 'daily',
+      createdAt: new Date(2026, 10, 3, 21, 0), // Dienstag, 03.11.2026, 21:00 Uhr
+    })
+
+    const completedCountByDate = new Map<string, number>([['2026-11-03', 1]])
+
+    const result = buildHeatmap([createdInTheEvening], completedCountByDate, [TUESDAY])
+
+    expect(result).toEqual([
+      { date: '2026-11-03', completed: 1, scheduled: 1, level: 4 },
+    ])
+  })
 })

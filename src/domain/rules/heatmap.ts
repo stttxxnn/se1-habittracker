@@ -34,6 +34,12 @@ export function levelFor(completed: number, scheduled: number): HeatmapLevel {
 // angelegtes Habit rückwirkend auch für vergangene Tage mitzählen und die
 // Heatmap dort nachträglich blasser erscheinen lassen, obwohl sich an den
 // damals erledigten Habits nichts geändert hat.
+// Der Vergleich läuft über den Kalendertag (toIsoDate), nicht über den rohen
+// Zeitstempel: "date" ist in dieser Funktion immer Mitternacht, "createdAt" hat
+// aber eine echte Uhrzeit. Ein Habit, das z. B. um 21 Uhr angelegt wird, zählt
+// mit einem reinen "createdAt <= date"-Vergleich an seinem eigenen Erstellungstag
+// fälschlich nicht mehr als eingeplant, obwohl es an diesem Tag abgehakt werden
+// kann und wurde.
 // "completed" kommt von außen als Anzahl erledigter Habits pro Kalendertag
 // (z. B. aus completedDatesByHabit im Store).
 export function buildHeatmap(
@@ -43,7 +49,7 @@ export function buildHeatmap(
 ): HeatmapDay[] {
   return days.map(date => {
     const iso = toIsoDate(date)
-    const scheduled = habits.filter(h => h.createdAt <= date && isScheduledFor(h, date)).length
+    const scheduled = habits.filter(h => toIsoDate(h.createdAt) <= iso && isScheduledFor(h, date)).length
     const completed = completedCountByDate.get(iso) ?? 0
     return { date: iso, completed, scheduled, level: levelFor(completed, scheduled) }
   })
