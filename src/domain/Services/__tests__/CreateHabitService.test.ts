@@ -12,6 +12,7 @@ describe('PR-05: Titelvalidierung im CreateHabitService', () => {
         completeForDay: vi.fn(),
         uncompleteForDay: vi.fn(),
         getCompletionsForDay: vi.fn(),
+        getAllCompletions: vi.fn(),
     } satisfies HabitRepositoryPort
 
     const service = new CreateHabitService(repository)
@@ -44,5 +45,12 @@ describe('PR-05: Titelvalidierung im CreateHabitService', () => {
         expect(repository.save).toHaveBeenCalledTimes(1)
         expect(repository.save).toHaveBeenCalledWith({ title: 'Meditate' })
         expect(result).toEqual(savedHabit)
+    })
+
+    it('entfernt Leerzeichen am Anfang und Ende des Titels vor dem Speichern', async () => {
+        await service.execute({ title: '  Meditate  ' })
+
+        expect(repository.save).toHaveBeenCalledTimes(1)
+        expect(repository.save).toHaveBeenCalledWith({ title: 'Meditate' })
     })
 })
