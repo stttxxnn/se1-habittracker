@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getCompletionDate } from '../getCompletionDate'
+import { toIsoDate } from '../../rules/calendarDay'
 
 describe('PR-02: Lokales Erledigungsdatum in Europe/Berlin', () => {
     const cases = [
@@ -21,7 +21,7 @@ describe('PR-02: Lokales Erledigungsdatum in Europe/Berlin', () => {
     ] as const
 
     it.each(cases)('%s', (_name, timestamp, expectedDate) => {
-        const actualDate = getCompletionDate(new Date(timestamp))
+        const actualDate = toIsoDate(new Date(timestamp))
 
         expect(actualDate).toBe(expectedDate)
     })
