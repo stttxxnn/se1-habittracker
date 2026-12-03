@@ -33,10 +33,11 @@ onMounted(async () => {
   if (Object.keys(habitStore.completedDatesByHabit).length === 0) await habitStore.loadCompletionHistory()
 })
 
-// Zeitraum der Heatmap bewusst klein gehalten (Aufgabe #109 / F-016). Zusätzlich
-// bewusst nur 4 statt 7 Wochentage pro Spalte, damit das Raster eher ein breites
-// Rechteck als ein Quadrat ist, ohne die einzelnen Zellen zu verkleinern — dafür
-// bleiben 3 Wochentage pro Woche unsichtbar, siehe Rückfrage mit Daniel am 2026-11-25.
+// Zeitraum der Heatmap bewusst klein gehalten (Aufgabe #109). 32 aufeinanderfolgende
+// Kalendertage, es wird also kein Tag ausgelassen. Angeordnet in 8 Spalten à 4 Zeilen
+// statt 8 Spalten à 7 Zeilen (eine Spalte ist damit keine volle Woche), damit das
+// Raster eher ein breites Rechteck als ein Quadrat ist, ohne die einzelnen Zellen
+// zu verkleinern.
 const HEATMAP_COLUMNS = 8 // Spalten, bestimmt zusammen mit der Kartenbreite die Zellengröße
 const HEATMAP_ROWS = 4 // Zeilen pro Spalte (von 7 möglichen Wochentagen)
 const HEATMAP_DAYS = HEATMAP_COLUMNS * HEATMAP_ROWS
@@ -111,7 +112,7 @@ function heatmapTooltip(day: HeatmapDay): string {
       </button>
     </div>
 
-    <!-- Heatmap der letzten 8 Wochen: dunkleres Grün = höherer Anteil erledigter Habits -->
+    <!-- Heatmap der letzten 32 Tage: dunkleres Grün = höherer Anteil erledigter Habits -->
     <section class="app-card analytics-heatmap">
       <span
         v-for="day in heatmap"

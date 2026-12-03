@@ -70,4 +70,23 @@ describe('buildHeatmap', () => {
   it('liefert ein leeres Array für einen leeren Zeitraum', () => {
     expect(buildHeatmap([habit()], new Map(), [])).toEqual([])
   })
+
+  it('zählt ein Habit an Tagen vor seinem Erstellungsdatum nicht als eingeplant', () => {
+    const oldHabit = habit({ id: 'old-habit', periodicity: 'daily', createdAt: new Date(2026, 0, 1) })
+    const newHabit = habit({ id: 'new-habit', periodicity: 'daily', createdAt: new Date(2026, 10, 3) }) // erst ab Dienstag
+
+    // Montag: nur das alte Habit existiert schon, erledigt
+    // Dienstag: beide Habits existieren, nur das alte erledigt
+    const completedCountByDate = new Map<string, number>([
+      ['2026-11-02', 1],
+      ['2026-11-03', 1],
+    ])
+
+    const result = buildHeatmap([oldHabit, newHabit], completedCountByDate, [MONDAY, TUESDAY])
+
+    expect(result).toEqual([
+      { date: '2026-11-02', completed: 1, scheduled: 1, level: 4 }, // new-habit gab es noch nicht
+      { date: '2026-11-03', completed: 1, scheduled: 2, level: 2 }, // ab hier beide eingeplant
+    ])
+  })
 })

@@ -4,7 +4,7 @@ import { toIsoDate } from '@/domain/rules/calendarDay'
 
 // Fachliche Regel: Wie stark wird ein Tag in der Analytics-Heatmap eingefärbt?
 // Reine Funktionen ohne Vue, Store oder Datenbank, dadurch mit festen Daten testbar.
-// Siehe Aufgabe #109 (gehört zu #15) und Vault-Notiz "Habittracker Befunde und Ideen" (F-016).
+// Siehe Aufgabe #109 (gehört zu #15).
 
 export type HeatmapLevel = 0 | 1 | 2 | 3 | 4
 
@@ -29,8 +29,13 @@ export function levelFor(completed: number, scheduled: number): HeatmapLevel {
 }
 
 // Baut die Heatmap-Tage für einen Zeitraum. "scheduled" nutzt dieselbe Regel wie
-// die Tagesübersicht (isScheduledFor aus #92), "completed" kommt von außen als
-// Anzahl erledigter Habits pro Kalendertag (z. B. aus completedDatesByHabit im Store).
+// die Tagesübersicht (isScheduledFor aus #92), zusätzlich zählt ein Habit nur an
+// Tagen ab seinem Erstellungsdatum als eingeplant — sonst würde ein heute neu
+// angelegtes Habit rückwirkend auch für vergangene Tage mitzählen und die
+// Heatmap dort nachträglich blasser erscheinen lassen, obwohl sich an den
+// damals erledigten Habits nichts geändert hat.
+// "completed" kommt von außen als Anzahl erledigter Habits pro Kalendertag
+// (z. B. aus completedDatesByHabit im Store).
 export function buildHeatmap(
   habits: Habit[],
   completedCountByDate: Map<string, number>,
@@ -38,7 +43,7 @@ export function buildHeatmap(
 ): HeatmapDay[] {
   return days.map(date => {
     const iso = toIsoDate(date)
-    const scheduled = habits.filter(h => isScheduledFor(h, date)).length
+    const scheduled = habits.filter(h => h.createdAt <= date && isScheduledFor(h, date)).length
     const completed = completedCountByDate.get(iso) ?? 0
     return { date: iso, completed, scheduled, level: levelFor(completed, scheduled) }
   })
