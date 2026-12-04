@@ -6,6 +6,7 @@ import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
 import { isScheduledFor } from '@/domain/rules/habitSchedule'
 import { toIsoDate } from '@/domain/rules/calendarDay'
+import { isDayComplete } from '@/domain/rules/dailyChecklist'
 
 defineProps<{ currentView: string }>()
 const emit = defineEmits<{ changeView: [view: string] }>()
@@ -104,28 +105,81 @@ const timelineBlocks = computed(() =>
 // ─── Checkbox & Completion ────────────────────────────────────────────────
 function isHabitDone(id: string) { return completedHabitIds.value.has(id) }
 
+function scheduleHide(id: string) {
+  const t = window.setTimeout(() => {
+    hiddenHabitIds.value = new Set(hiddenHabitIds.value).add(id)
+    removalTimers.delete(id)
+  }, REMOVAL_DELAY_MS)
+  removalTimers.set(id, t)
+}
+
+function cancelHide(id: string) {
+  const t = removalTimers.get(id)
+  if (t !== undefined) { clearTimeout(t); removalTimers.delete(id) }
+}
+
+// Erneutes Antippen eines erledigten Habits fragt erst nach (#11)
+const undoCandidateId = ref<string | null>(null)
+
+function onCheckboxChange(id: string, event: Event) {
+  if (isHabitDone(id)) {
+    // Der Browser hat den Haken schon entfernt; bis zur Bestätigung bleibt er gesetzt
+    ;(event.target as HTMLInputElement).checked = true
+    cancelHide(id)
+    undoCandidateId.value = id
+    return
+  }
+  completeHabit(id)
+}
+
+function confirmUndo() {
+  const id = undoCandidateId.value
+  undoCandidateId.value = null
+  if (id !== null) uncompleteHabit(id)
+}
+
+function cancelUndo() {
+  const id = undoCandidateId.value
+  undoCandidateId.value = null
+  if (id !== null && isHabitDone(id) && !hiddenHabitIds.value.has(id)) scheduleHide(id)
+}
+
 // TODO:
 // move logik into toggleCompletion
-function toggleHabitDone(id: string) {
-  const updated = new Set(completedHabitIds.value)
+async function completeHabit(id: string) {
   // Lokaler Kalendertag; toISOString() wäre UTC und kurz nach Mitternacht der Vortag
   const today = toIsoDate(new Date())
-  if (updated.has(id)) {
-    updated.delete(id)
-    habitStore.toggleCompletion(id, today, false)
-    const t = removalTimers.get(id)
-    if (t !== undefined) { clearTimeout(t); removalTimers.delete(id) }
-  } else {
-    updated.add(id)
-    habitStore.toggleCompletion(id, today, true)
-    const t = window.setTimeout(() => {
-      hiddenHabitIds.value = new Set(hiddenHabitIds.value).add(id)
-      removalTimers.delete(id)
-    }, REMOVAL_DELAY_MS)
-    removalTimers.set(id, t)
-  }
-  completedHabitIds.value = updated
+  const streakBefore = currentStreakOf(id)
+  completedHabitIds.value = new Set(completedHabitIds.value).add(id)
+  scheduleHide(id)
+  await habitStore.toggleCompletion(id, today, true)
+  // Toast nur, wenn das Speichern geklappt hat und die Streak wirklich gewachsen ist
+  if (!habitStore.error && currentStreakOf(id) > streakBefore) showStreakToast(currentStreakOf(id))
 }
+
+function uncompleteHabit(id: string) {
+  const today = toIsoDate(new Date())
+  const updated = new Set(completedHabitIds.value)
+  updated.delete(id)
+  completedHabitIds.value = updated
+  cancelHide(id)
+  habitStore.toggleCompletion(id, today, false)
+}
+
+// ─── Feedback: Streak-Toast und „alles erledigt“ ──────────────────────────
+const STREAK_TOAST_MS = 2500
+const streakToast = ref<number | null>(null)
+let streakToastTimer: number | undefined
+
+function showStreakToast(newStreak: number) {
+  streakToast.value = newStreak
+  if (streakToastTimer !== undefined) clearTimeout(streakToastTimer)
+  streakToastTimer = window.setTimeout(() => { streakToast.value = null }, STREAK_TOAST_MS)
+}
+
+const allDoneToday = computed(() =>
+  isDayComplete(todayHabits.value.map(h => h.id), completedHabitIds.value)
+)
 
 // ─── Streak ───────────────────────────────────────────────────────────────
 // Berechnet wird im Store über die Domänenregel calculateStreak; hier nur Anzeige
@@ -203,6 +257,7 @@ function handleOpenEditSelection() {
 // Beim Verlassen der View: Timer aufräumen
 onUnmounted(() => {
   if (clockTimer !== undefined) clearInterval(clockTimer)
+  if (streakToastTimer !== undefined) clearTimeout(streakToastTimer)
   for (const t of removalTimers.values()) clearTimeout(t)
   removalTimers.clear()
 })
@@ -267,10 +322,30 @@ onUnmounted(() => {
           <button class="habit-action-btn" type="button" @click="habitStore.deleteHabit(habit.id)"
             title="Löschen">×</button>
           <input type="checkbox" class="habit-checkbox" :checked="isHabitDone(habit.id)" :aria-label="habit.title"
-            @change="toggleHabitDone(habit.id)" />
+            @change="onCheckboxChange(habit.id, $event)" />
         </li>
       </TransitionGroup>
+
+      <p v-if="!habitStore.isLoading && !habitStore.error && allDoneToday" class="all-done">
+        {{ labels.home.allDoneToday }}
+      </p>
     </section>
+
+    <div v-if="undoCandidateId !== null" class="undo-overlay" @click.self="cancelUndo">
+      <div class="undo-dialog" role="dialog" aria-modal="true" aria-labelledby="undo-title">
+        <p id="undo-title" class="undo-title">{{ labels.home.undoQuestion }}</p>
+        <div class="undo-actions">
+          <button type="button" class="undo-cancel" @click="cancelUndo">{{ labels.home.undoCancel }}</button>
+          <button type="button" class="undo-confirm" @click="confirmUndo">{{ labels.home.undoConfirm }}</button>
+        </div>
+      </div>
+    </div>
+
+    <Transition name="toast">
+      <div v-if="streakToast !== null" class="streak-toast" role="status">
+        {{ labels.home.streakToast }} · {{ streakToast }} {{ labels.home.streak }}
+      </div>
+    </Transition>
 
     <section class="app-card">
       <h2 class="app-section-title">{{ labels.home.calendar }}</h2>
@@ -535,6 +610,87 @@ onUnmounted(() => {
 
 .habit-error {
   color: #b00020;
+}
+
+.all-done {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #ede8ff;
+  color: #5a3ec8;
+  font-weight: 700;
+  text-align: center;
+}
+
+.undo-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+}
+
+.undo-dialog {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  width: min(280px, 85vw);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.undo-title {
+  margin: 0 0 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.undo-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.undo-actions button {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.undo-cancel {
+  background: #f1f1f1;
+  color: #333;
+}
+
+.undo-confirm {
+  background: #7437d8;
+  color: white;
+}
+
+.streak-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  background: #1f1f1f;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 15;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
 }
 
 .week {

@@ -12,7 +12,12 @@
         "habitManagement": "Habit Management",
         "createHabit": "Create a new Habit",
         "editHabit": "Editing an existing Habit",
-        "deleteHabit": "Delete an existing Habit"
+        "deleteHabit": "Delete an existing Habit",
+        "allDoneToday": "All done for today 🎉",
+        "undoQuestion": "Undo completion?",
+        "undoConfirm": "Yes",
+        "undoCancel": "Cancel",
+        "streakToast": "🔥 Streak +1"
     },
     "weekdays": {
         "mon": "Mon",
