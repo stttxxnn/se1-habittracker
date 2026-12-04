@@ -108,6 +108,12 @@ _Eine User Story gilt als fertig, wenn:_
 * [ ] Die Aufgabe im Team kurz überprüft wurde
 * [ ] Alles Wichtige dokumentiert oder erklärt wurde
 
+_Testregeln (ab Sprint 5, beschlossen im Meeting am 04.12.2026):_
+
+* [ ] `npm test` und `npm run build` laufen vor dem Pull Request lokal erfolgreich
+* [ ] Testcode wird im Review genauso geprüft wie Produktcode, auch wenn er mit KI erstellt wurde
+* [ ] Änderungen kommen nur per Pull Request auf `main`, nicht durch direkten Push
+
 === Code & Versionierung
 
 [cols="1,2", options="header"]
