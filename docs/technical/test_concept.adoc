@@ -131,6 +131,26 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Offene Frage: Keine fachlichen Fragen offen.
 
+=== Abdeckung der Produktrisiken
+
+* PR-01 – Offline-Abhaken:
+Durch eine Codeprüfung wurde das Verhalten beim Abhaken einer Gewohnheit ohne Internetverbindung untersucht. Dabei besteht weiterhin das Risiko, dass Erledigungen nicht gespeichert werden. Die vollständige Offline-Funktion wird vorerst zurückgestellt, bleibt aber eine offene Anforderung. Als vorübergehende Lösung soll eine verständlichere Fehlermeldung angezeigt werden.
+
+* PR-02 – Falsche Datumszuordnung:
+Die korrekte Zuordnung von Erledigungen zum jeweiligen Kalendertag wird durch Unit-Tests geprüft. Dabei wird insbesondere das Verhalten vor und nach Mitternacht berücksichtigt. Der manuelle Systemtest im Browser steht noch aus, weshalb das Risiko bisher nur teilweise abgedeckt ist.
+
+* PR-03 – Monatliche Gewohnheiten:
+Die Fälligkeitsregel für Gewohnheiten wurde in eine separat testbare Funktion ausgelagert. Ein Unit-Test prüft das bisherige Verhalten bei monatlichen Gewohnheiten. Das Team hat sich darauf geeinigt, dass monatliche Gewohnheiten alle vier Wochen (28 Tage) fällig werden sollen. Diese Wiederholungsregel muss noch umgesetzt und anschließend durch weitere Unit-Tests überprüft werden. Das Risiko ist daher bisher nur teilweise abgedeckt.
+
+* PR-04 – Habit Stacking:
+Habit Stacking ist noch nicht vollständig umgesetzt. Deshalb konnte bisher nicht vollständig geprüft werden, was passiert, wenn eine Anker-Gewohnheit gelöscht wird. Die bisherige Umsetzung soll erneut untersucht und die Funktion möglichst in Sprint 6 fertiggestellt werden. Anschließend soll ein Integrationstest sicherstellen, dass keine ungültigen Verbindungen zwischen Gewohnheiten entstehen.
+
+* PR-05 – Ungültiger Titel:
+Die Titelvalidierung wird durch Unit-Tests geprüft. Dabei wird sichergestellt, dass Gewohnheiten mit einem leeren Titel oder einem Titel, der nur aus Leerzeichen besteht, nicht erstellt werden können. Für dieses Risiko sind bereits automatisierte Testfälle vorhanden.
+
+* PR-06 – Doppelte Erstellung:
+Durch eine Codeprüfung wurde festgestellt, dass der Speichern-Button während des Speichervorgangs deaktiviert wird. Dadurch soll verhindert werden, dass durch mehrfaches Klicken dieselbe Gewohnheit mehrmals erstellt wird. Ein manueller Regressionstest steht noch aus, um dieses Verhalten im Browser zu überprüfen.
+
 
 == Testarten
 
@@ -247,6 +267,18 @@ Es ist genauso wichtig zu dokumentieren, was bewusst NICHT getestet wird — und
 | [Begründung]
 |===
 
+=== Verbleibende Produktrisiken
+
+* PR-01: Die vollständige Offline-Funktion wird bewusst zurückgestellt, bleibt aber eine offene Anforderung. Ohne Internetverbindung können Erledigungen weiterhin verloren gehen. Als vorübergehende Lösung soll die Fehlermeldung verbessert werden.
+
+* PR-02: Der manuelle Systemtest über Mitternacht steht noch aus. Fehler bei der Datumszuordnung können daher nicht vollständig ausgeschlossen werden.
+
+* PR-03: Das Team hat entschieden, dass monatliche Gewohnheiten alle vier Wochen (28 Tage) fällig werden sollen. Diese Wiederholungsregel wurde noch nicht umgesetzt und getestet. Gewohnheiten können daher weiterhin an falschen Tagen angezeigt werden.
+
+* PR-04: Habit Stacking konnte noch nicht vollständig getestet werden. Beim Löschen einer Anker-Gewohnheit könnten ungültige Verbindungen entstehen.
+
+* PR-06: Der manuelle Test zur mehrfachen Erstellung einer Gewohnheit steht noch aus. Doppelte Einträge können daher nicht vollständig ausgeschlossen werden.
+
 == Werkzeuge & Frameworks
 
 [cols="1,2,2", options="header"]
@@ -329,6 +361,12 @@ Folgende Testkriterien sind Teil unserer Definition of Done:
 * [ ] Manuelle Tests für neue Features wurden durchgeführt
 * [ ] Keine bekannten kritischen Fehler sind offen
 
+Im Meeting am 04.12.2026 wurden folgende zusätzliche Testregeln beschlossen:
+
+* [ ] Vor jedem Pull Request (PR) müssen `npm test` und `npm run build` lokal erfolgreich ausgeführt werden.
+* [ ] Testcode wird im Code-Review mitgeprüft, auch wenn er mithilfe von KI geschrieben wurde.
+* [ ] Änderungen dürfen ausschließlich über einen Pull Request in den `main`-Branch übernommen werden.
+
 == Fehlerbehandlung & Bugtracking
 
 [cols="1,3", options="header"]
@@ -344,6 +382,36 @@ Folgende Testkriterien sind Teil unserer Definition of Done:
 | Reproduzierbarkeit
 | [z. B. Jeder Bug-Report enthält Schritte zur Reproduktion, erwartetes und tatsächliches Verhalten]
 |===
+
+== Offene Befunde und Vorbereitung für Sprint 6
+
+[cols="1,3,1", options="header"]
+|===
+| Risiko | Geplante Maßnahme | Priorität
+
+| PR-01
+| Die Fehlermeldung beim Offline-Abhaken verbessern, damit der Nutzer erkennt, dass seine Erledigung aufgrund einer fehlenden Internetverbindung nicht gespeichert werden konnte. Die vollständige Offline-Funktion wird vorerst zurückgestellt, bleibt aber eine offene Anforderung.
+| Hoch
+
+| PR-04
+| Die bisherige Umsetzung von Habit Stacking erneut untersuchen und die Funktion möglichst in Sprint 6 fertigstellen. Anschließend durch einen Integrationstest überprüfen, dass beim Löschen einer Anker-Gewohnheit keine ungültigen Verbindungen entstehen und die verbundenen Gewohnheiten erhalten bleiben.
+| Hoch
+
+| PR-02
+| Einen manuellen Systemtest über Mitternacht durchführen, um die korrekte Datumszuordnung von Erledigungen zu überprüfen. Dabei festgestellte Fehler sollen behoben werden.
+| Hoch
+
+| PR-03
+| Die vom Team beschlossene Wiederholungsregel für monatliche Gewohnheiten von vier Wochen (28 Tagen) umsetzen und durch Unit-Tests überprüfen, damit die Gewohnheiten an den richtigen Tagen angezeigt werden.
+| Mittel
+
+| PR-06
+| Einen manuellen Regressionstest durchführen, um sicherzustellen, dass durch mehrfaches Klicken auf den Speichern-Button keine doppelten Gewohnheiten erstellt werden.
+| Niedrig
+
+|===
+
+Die genannten Maßnahmen werden entsprechend ihrer Priorität als Kandidaten für Sprint 6 berücksichtigt. Die vollständige Offline-Funktion wird bewusst zurückgestellt, aber nicht aus den Anforderungen entfernt.
 
 _Dieses Testkonzept wird bei Bedarf aktualisiert — insbesondere wenn neue Testarten eingeführt,
 Werkzeuge gewechselt oder Abdeckungsziele angepasst werden._
