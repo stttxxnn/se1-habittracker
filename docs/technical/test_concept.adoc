@@ -318,6 +318,10 @@ NOTE: Abdeckung ist kein Selbstzweck. 80 % sinnlose Tests sind schlechter als 60
 
 Tests werden automatisch bei jedem Push im Repository ausgeführt. Je nach Testart können unterschiedliche Trigger und Umgebungen sinnvoll sein. Die Konfiguration der CI-Pipeline sollte sicherstellen, dass alle Tests zuverlässig und schnell ausgeführt werden.
 
+* Die CI-Pipeline führt alle Tests aus, die in der `vite.config.ts` definiert. Derzeit handelt es sich dabei um Unit-Tests, die als `src/\**/\\__tests__/*.test.ts` definiert.
+* CI-Pipeline ist auf den `main` Branch und `src` Ordner beschränkt. (Z.B. werden bei Änderungen in `docs/` keine Tests ausgeführt)
+* Die Abhängigkeiten werden mit `npm ci` installiert, um reproduzierbare Installationen sicherzustellen.
+
 === Definition of Done
 
 //Bitte anpassen und nur das aufnehmen, was tatsächlich auch durchgeführt wird.
