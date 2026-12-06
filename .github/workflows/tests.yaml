@@ -1,0 +1,34 @@
+# .github/workflows/tests.yml
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy: #maybe can be removed
+      matrix:
+        node-version: [26.x]
+
+    permissions: #recommended by setup-node action
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7 #required to install npm packages
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+        #As for now, we dont connect to db in tests. Later on, use mock or *if needed* setup secrets in github actions
