@@ -13,6 +13,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/__tests__/**/*.test.ts'],
-    env: { TZ: 'Europe/Berlin' },
+    //env: { TZ: 'Europe/Berlin' },
   },
 })

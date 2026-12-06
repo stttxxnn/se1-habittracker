@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vue-tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "TZ='Europe/Berlin' vitest run",
+    "test:watch": "TZ='Europe/Berlin' vitest",
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {

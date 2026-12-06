@@ -18,8 +18,8 @@ jobs:
     permissions: #recommended by setup-node action
       contents: read
 
-    env:  #setup timezone, needed for some tests
-      TZ: Europe/Berlin
+    #env:
+    #  TZ: Europe/Berlin
 
     steps:
       - name: Checkout code
