@@ -19,6 +19,16 @@ export function weekdayOf(date: Date): Weekday {
   return JS_DAY_TO_WEEKDAY[date.getDay()]
 }
 
+// Lokalen Kalendertag in eine fortlaufende Tagesnummer umrechnen.
+// So haben Uhrzeit und Zeitumstellungen keinen Einfluss auf die Berechnung.
+function calendarDayNumber(date: Date): number {
+  return Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  ) / 86_400_000
+}
+
 // Ist das Habit an diesem Datum eingeplant?
 export function isScheduledFor(habit: Habit, date: Date): boolean {
   const p = habit.periodicity
@@ -33,6 +43,12 @@ export function isScheduledFor(habit: Habit, date: Date): boolean {
     return (habit.weekdays ?? []).includes(weekdayOf(date))
   }
 
-  // monthly: vorerst immer anzeigen (genaues Datum-Matching kommt mit #77)
+  if (p === 'monthly') {
+    // Monatliche Gewohnheiten alle 28 Tage ab dem Anlegedatum anzeigen
+    const days = calendarDayNumber(date) - calendarDayNumber(habit.createdAt)
+
+    return days >= 0 && days % 28 === 0
+  }
+
   return true
 }
