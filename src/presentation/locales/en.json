@@ -1,4 +1,7 @@
 {
+    "dailyProgress": {
+        "completed": "completed"
+    },
     "home": {
         "morningGreeting": "Good morning,",
         "afternoonGreeting": "Good afternoon,",

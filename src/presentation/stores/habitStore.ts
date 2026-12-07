@@ -35,6 +35,14 @@ export const useHabitStore = defineStore('habit', () => {
   if (!injectedUseCases) throw new Error('HabitUseCases wurden nicht bereitgestellt')
   const useCases = injectedUseCases
 
+  // Berechnet den Tagesfortschritt der eingeplanten Gewohnheiten
+  function calculateDailyProgress(habitIds: string[]): number {
+    return useCases.calculateDailyProgress.execute(
+      habitIds,
+      Array.from(completedHabitIds.value)
+    )
+  }
+
   //
   async function loadHabit(id: string) {
     isLoading.value = true
@@ -77,7 +85,7 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Bestehendes Habit aktualisieren
   async function updateHabit(id: string, data: HabitData) {
-    isLoading.value = true 
+    isLoading.value = true
     error.value = null
     try {
       const updated = await useCases.updateHabit.execute(id, data)
@@ -105,19 +113,19 @@ export const useHabitStore = defineStore('habit', () => {
 
   //writting to db
   //TODO: merge complete and uncomplete, move toggleCompletion logic from habitStore to Service
-  async function toggleCompletion(habitId: string, date: string, status: boolean){
-    isLoading.value = true 
+  async function toggleCompletion(habitId: string, date: string, status: boolean) {
+    isLoading.value = true
     error.value = null
     var currentService;
-    if (status === true){
+    if (status === true) {
       currentService = useCases.completeHabit
-    } else if(status === false){
+    } else if (status === false) {
       currentService = useCases.uncompleteHabit
     } else {
       throw new Error("uncorrect status in toggleCompletion")
       return
     }
-    
+
     try {
       await currentService.execute(habitId, date)
       updateCompletedDates(habitId, date, status)
@@ -126,11 +134,11 @@ export const useHabitStore = defineStore('habit', () => {
     } finally {
       isLoading.value = false
     }
-    
+
   }
 
   //loading on app-start
-  async function loadCompletionsForToday(date: string){
+  async function loadCompletionsForToday(date: string) {
     isLoading.value = true
     error.value = null
     try {
@@ -174,6 +182,7 @@ export const useHabitStore = defineStore('habit', () => {
     isLoading, error, habitToEdit,
     completedHabitIds, hiddenHabitIds,
     completedDatesByHabit, streaks,
+    calculateDailyProgress,
     loadHabit, loadAllHabits, createHabit,
     updateHabit, deleteHabit,
     toggleCompletion, loadCompletionsForToday, loadCompletionHistory,
