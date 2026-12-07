@@ -55,10 +55,44 @@ describe('isScheduledFor', () => {
     expect(isScheduledFor(habit({ periodicity: 'weekly', weekdays: [] }), MONDAY)).toBe(false)
   })
 
-  // Heutiges Verhalten, fachlich noch offen: eine echte Monatsregel kommt mit #77
-  it('zeigt monthly-Habits vorerst an jedem Tag an', () => {
-    const monthly = habit({ periodicity: 'monthly' })
-    expect(isScheduledFor(monthly, MONDAY)).toBe(true)
-    expect(isScheduledFor(monthly, TUESDAY)).toBe(true)
+  describe('PR-03: Monatliche Gewohnheiten alle 28 Tage', () => {
+    const monthly = habit({
+      periodicity: 'monthly',
+      createdAt: new Date(2026, 2, 31),
+    })
+
+    const cases = [
+      ['am Anlegedatum', new Date(2026, 2, 31), true],
+      ['nach einem Tag', new Date(2026, 3, 1), false],
+      ['nach 27 Tagen', new Date(2026, 3, 27), false],
+      ['nach 28 Tagen', new Date(2026, 3, 28), true],
+      ['nach 29 Tagen', new Date(2026, 3, 29), false],
+      ['am Monatsende nach 30 Tagen', new Date(2026, 3, 30), false],
+      ['nach 56 Tagen', new Date(2026, 4, 26), true],
+    ] as const
+
+    it.each(cases)('%s', (_name, date, expected) => {
+      expect(isScheduledFor(monthly, date)).toBe(expected)
+    })
+
+    it('berücksichtigt den Februar mit 28 Tagen', () => {
+      const monthly = habit({
+        periodicity: 'monthly',
+        createdAt: new Date(2026, 1, 1),
+      })
+
+      expect(isScheduledFor(monthly, new Date(2026, 1, 28))).toBe(false)
+      expect(isScheduledFor(monthly, new Date(2026, 2, 1))).toBe(true)
+    })
+
+    it('berücksichtigt den Februar im Schaltjahr', () => {
+      const monthly = habit({
+        periodicity: 'monthly',
+        createdAt: new Date(2028, 1, 1),
+      })
+
+      expect(isScheduledFor(monthly, new Date(2028, 1, 29))).toBe(true)
+      expect(isScheduledFor(monthly, new Date(2028, 2, 1))).toBe(false)
+    })
   })
 })
