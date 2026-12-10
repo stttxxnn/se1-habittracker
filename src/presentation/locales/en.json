@@ -142,7 +142,10 @@
         "empty": "No habits to edit.",
         "edit": "Edit",
         "save": "Save changes",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "statusLabel": "Status",
+        "statusActive": "Active",
+        "statusPaused": "Paused"
     },
     "habitDelete": {
         "title": "Delete a Habit",
