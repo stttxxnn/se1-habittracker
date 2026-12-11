@@ -210,7 +210,8 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
       .maybeSingle()
 
     if (error) {
-      throw new Error(`Habit mit der ID ${habitId} wurde nicht gefunden.`)
+      // Kein „nicht gefunden“: Ein Fehler hier heißt meist, dass der Server nicht erreichbar ist (#111)
+      throw new Error(`Fehler beim Laden der Erledigung: ${error.message}`)
     }
 
     if (data === null){ //if nothing is found
