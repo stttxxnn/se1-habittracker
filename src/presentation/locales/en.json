@@ -1,9 +1,4 @@
 {
-    "offline": {
-        "offline": "You are offline. Check-offs are saved and sent later.",
-        "pendingSuffix": "waiting to sync.",
-        "syncing": "Back online, syncing check-offs..."
-    },
     "home": {
         "morningGreeting": "Good morning,",
         "afternoonGreeting": "Good afternoon,",
@@ -168,5 +163,10 @@
         "habits": "Habits",
         "correlations": "Correlations",
         "streakDays": "Days"
+    },
+    "offline": {
+        "offline": "You are offline. Check-offs are saved and sent later.",
+        "pendingSuffix": "waiting to sync.",
+        "syncing": "Back online, syncing check-offs..."
     }
 }
