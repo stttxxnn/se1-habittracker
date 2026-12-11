@@ -114,6 +114,10 @@ _Testregeln (ab Sprint 5, beschlossen im Meeting am 04.12.2026):_
 * [ ] Testcode wird im Review genauso geprüft wie Produktcode, auch wenn er mit KI erstellt wurde
 * [ ] Änderungen kommen nur per Pull Request auf `main`, nicht durch direkten Push
 
+_Ab Sprint 6:_
+
+* [ ] Die Pipeline (GitHub Actions) ist für den Pull Request erfolgreich durchgelaufen
+
 === Code & Versionierung
 
 [cols="1,2", options="header"]
