@@ -231,6 +231,20 @@ dass kein Code in `main` gelangt, der Tests bricht oder Qualitätsstandards verl
 | Manuell nach Tag-Erstellung
 |===
 
+=== Linting lokal ausführen
+
+Der Linter ist ESLint mit Vue- und TypeScript-Unterstützung (`eslint.config.js`).
+Er prüft auf Fehlerquellen wie ungenutzte Variablen, `var` statt `let`/`const` oder `v-for` ohne `:key`,
+nicht auf Formatierung.
+
+[source,bash]
+----
+npm run lint        # prüft das Projekt, Exit-Code ungleich 0 bei Fehlern
+npm run lint:fix    # behebt automatisch behebbare Meldungen
+----
+
+Der CI-Schritt `npm run lint` wird zusammen mit der Workflow-Datei aus PR #124 ergänzt.
+
 === Pipeline-Konfiguration
 
 Die vollständige Pipeline-Konfiguration befindet sich in:
