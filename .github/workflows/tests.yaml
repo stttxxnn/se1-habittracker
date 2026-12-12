@@ -32,6 +32,9 @@ jobs:
       - name: Check types
         run: npm run type-check
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run tests
         run: npm test
         #As for now, we dont connect to db in tests. Later on, use mock or *if needed* setup secrets in github actions
