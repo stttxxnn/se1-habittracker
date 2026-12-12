@@ -137,7 +137,7 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
   }
 
   private mapToHabitCompletion(row: CompletionRow): HabitCompletion {
-    var completion: HabitCompletion = {
+    const completion: HabitCompletion = {
         id: row.id,
         habit_id: row.habit_id,
         completed_date: row.completed_date,
@@ -148,8 +148,8 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
   }
 
   async completeForDay(habitId: string, date: string): Promise<void> {
-    var curHabit = await this.getCompletionOrNullByIdAndDate(habitId, date)
-      var completionData: HabitCompletionData = {
+    const curHabit = await this.getCompletionOrNullByIdAndDate(habitId, date)
+      const completionData: HabitCompletionData = {
           habit_id: habitId,
           user_id: undefined,
           completed_date: date,
@@ -175,8 +175,8 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
   }
 
   async uncompleteForDay(habitId: string, date: string): Promise<void> {
-    var curHabit = await this.getCompletionOrNullByIdAndDate(habitId, date)
-      var completionData: HabitCompletionData = {
+    const curHabit = await this.getCompletionOrNullByIdAndDate(habitId, date)
+      const completionData: HabitCompletionData = {
           habit_id: habitId,
           user_id: undefined,
           completed_date: date,

@@ -108,7 +108,7 @@ export const useHabitStore = defineStore('habit', () => {
   async function toggleCompletion(habitId: string, date: string, status: boolean){
     isLoading.value = true 
     error.value = null
-    var currentService;
+    let currentService;
     if (status === true){
       currentService = useCases.completeHabit
     } else if(status === false){
