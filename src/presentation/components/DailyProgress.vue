@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-    <span class="daily-progress" role="status">
+    <span v-if="total > 0" class="daily-progress" role="status">
         {{ completed }}/{{ total }} {{ labels.dailyProgress.completed }}
     </span>
 </template>
