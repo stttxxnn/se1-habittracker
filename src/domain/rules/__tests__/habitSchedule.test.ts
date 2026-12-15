@@ -62,6 +62,7 @@ describe('isScheduledFor', () => {
     })
 
     const cases = [
+      ['28 Tage vor dem Anlegedatum', new Date(2026, 2, 3), false],
       ['am Anlegedatum', new Date(2026, 2, 31), true],
       ['nach einem Tag', new Date(2026, 3, 1), false],
       ['nach 27 Tagen', new Date(2026, 3, 27), false],
