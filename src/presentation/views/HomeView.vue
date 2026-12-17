@@ -5,7 +5,7 @@ import { useHabitStore } from '@/presentation/stores/habitStore'
 import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
 import DailyProgress from '@/presentation/components/DailyProgress.vue'
-import { isScheduledFor } from '@/domain/rules/habitSchedule'
+import { isScheduledFor, isActive } from '@/domain/rules/habitSchedule'
 import { toIsoDate } from '@/domain/rules/calendarDay'
 
 defineProps<{ currentView: string }>()
@@ -150,7 +150,7 @@ function currentStreakOf(id: string): number { return habitStore.streaks[id]?.cu
 // Oben angezeigt wird die längste aktuelle Streak aller Habits
 const homeStats = computed<HomeStats>(() => ({
   streakDays: Math.max(0, ...Object.values(habitStore.streaks).map(s => s.current)),
-  habitsCount: habitStore.habits.length,
+  habitsCount: habitStore.habits.filter(isActive).length,
   vicesCount: 0
 }))
 const user = ref<User>({ id: 1, name: 'Laura M.' })

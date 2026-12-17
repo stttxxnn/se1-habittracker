@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Habit } from '@/domain/models/Habit'
-import { isScheduledFor, weekdayOf } from '@/domain/rules/habitSchedule'
+import { isScheduledFor, weekdayOf, isActive } from '@/domain/rules/habitSchedule'
 
 // Charakterisierungstests: halten das Verhalten fest, das bisher in HomeView (todayHabits) stand.
 // Datumswerte immer mit new Date(jahr, monatIndex, tag) in lokaler Zeit bauen,
@@ -95,5 +95,45 @@ describe('isScheduledFor', () => {
       expect(isScheduledFor(monthly, new Date(2028, 1, 29))).toBe(true)
       expect(isScheduledFor(monthly, new Date(2028, 2, 1))).toBe(false)
     })
+  })
+
+  // Status „pausiert" (#128): blendet unabhängig von periodicity immer aus
+  it('blendet pausierte daily-Habits aus', () => {
+    const paused = habit({ periodicity: 'daily', status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('blendet pausierte weekly-Habits auch an einem eingeplanten Wochentag aus', () => {
+    const paused = habit({ periodicity: 'weekly', weekdays: ['monday'], status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('blendet pausierte Habits ohne periodicity aus (sonst immer true)', () => {
+    const paused = habit({ status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('zeigt aktive Habits weiterhin nach den bestehenden Regeln an', () => {
+    const active = habit({ periodicity: 'daily', status: 'active' })
+    expect(isScheduledFor(active, MONDAY)).toBe(true)
+  })
+
+  it('behandelt Habits ohne status-Feld wie aktiv (alte Habits vor der Migration)', () => {
+    const noStatus = habit({ periodicity: 'daily' })
+    expect(isScheduledFor(noStatus, MONDAY)).toBe(true)
+  })
+})
+
+describe('isActive', () => {
+  it('ist false für pausierte Habits', () => {
+    expect(isActive(habit({ status: 'paused' }))).toBe(false)
+  })
+
+  it('ist true für aktive Habits', () => {
+    expect(isActive(habit({ status: 'active' }))).toBe(true)
+  })
+
+  it('ist true für Habits ohne status-Feld (alte Habits vor der Migration)', () => {
+    expect(isActive(habit())).toBe(true)
   })
 })

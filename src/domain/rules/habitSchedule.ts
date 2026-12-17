@@ -31,6 +31,9 @@ function calendarDayNumber(date: Date): number {
 
 // Ist das Habit an diesem Datum eingeplant?
 export function isScheduledFor(habit: Habit, date: Date): boolean {
+  // Pausierte Habits erscheinen nie in der Tagesübersicht, unabhängig von periodicity (#128)
+  if (habit.status === 'paused') return false
+
   const p = habit.periodicity
 
   // Kein periodicity-Feld (alte Habits ohne Migration): immer anzeigen
@@ -51,4 +54,9 @@ export function isScheduledFor(habit: Habit, date: Date): boolean {
   }
 
   return true
+}
+
+// Ist das Habit aktiv (nicht pausiert)? Für Statistiken, unabhängig vom Datum.
+export function isActive(habit: Habit): boolean {
+  return habit.status !== 'paused'
 }
