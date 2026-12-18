@@ -60,3 +60,44 @@ Offene Kommunikation über Unsicherheiten (z. B. bei Architektur oder Vorgehen) 
 Trotz vollständiger Bearbeitung der vorgegebenen Aufgaben bestand weiterhin Unsicherheit darüber, ob der eingeschlagene Weg tatsächlich korrekt ist.
 Der organisatorische Teil (Abstimmung, Verständnis der Anforderungen, Klärung von Rahmenbedingungen wie Entwicklungsumgebung und Architektur) nimmt mehr Zeit und Bedeutung ein als erwartet.
 Wie wichtig externe Abstimmung (z. B. mit dem Coach) ist, um Sicherheit über den eigenen Fortschritt zu bekommen.
+
+'''
+
+== Sprint 4
+
+Team:: C1
+Sprint:: 4
+Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
+
+=== Sprint-Ziel
+* Ziel: Erledigte Habits werden dauerhaft gespeichert und der Nutzer sieht seinen Streak; dabei wird die Fachlogik aus den Vue-Komponenten in die Domäne verschoben.
+* Status: Teilweise erreicht – Haken werden gespeichert (PR #95), die Streak-Anzeige liegt als PR #97 im Review.
+
+=== Gezeigte Ergebnisse
+* Gezeigte Artefakte:
+** Design-Impact-Analysen zu „Gewohnheit pausieren“, Habit Stacking und Streak – #82, #83, #84
+** Abhaken mit Datum dauerhaft speichern (`habit_completions`) – #85, PR #95
+** Composition Root: Store kennt nur noch Ports, Adapter wird zentral verdrahtet – #90, PR #91
+** Tagesregel `isScheduledFor` als Domänenfunktion mit Tests – #92 (erreicht `main` über PR #97)
+** Vitest eingerichtet, erste Unit-Tests (Tagesfortschritt) – PR #94
+** Technische Schulden dokumentiert (`technical-debt.adoc`) – #87, PR #93
+** Streak-Berechnung und -Anzeige, Build-Reparatur – PR #97
+* Links zu Nachweisen: `docs/design-analysis/`, `docs/technical/technical-debt.adoc`, Project Board „HabitTracker Board“
+
+=== Feedback
+* Positiv: Product Owner im Review von PR #97: Der Fund des seit Wochen kaputten Builds (`vue-tsc` 1.8 mit TypeScript 5.9) war der wichtigste Beitrag des PRs; die Streak-Berechnung passt inhaltlich.
+* Bedenken: Feature, Build-Reparatur und Datums-Bugfix gehörten in getrennte Pull Requests; die beiden Fixes hätten unabhängig sofort nach `main` gehört (PR #97).
+* Offene Fragen: Anzeige der Streak geklärt: längste aktuelle Streak aller Habits oben, „New Record“ erst ab 3 Tagen (gleiche Schwelle wie die Flammen-Animation).
+
+=== Entscheidungen
+* Zentrale Entscheidung(en): Streak wird aus den gespeicherten Haken berechnet statt als Spalte gespeichert (`design.adoc`, „Streak berechnen statt speichern“)
+* Organisatorisch: Sprint-Ziel und Aufgabenverteilung im Teammeeting am 2. November festgelegt (Build und Fachlogik/Streak: Stan, Speichern der Haken #85: DertonP, Doku an den Code anpassen: Sofiia, Design-Impact-Analysen: Rohullah und Daniel); Scrum-Master-Rolle von Hannes an Stan übergeben
+* Wichtige Trade-offs: Ein Port für Habits und Completions statt zwei getrennter Ports, um den Durchstich zu beschleunigen (TD-S4-06)
+
+=== Nächste Schritte
+* Folgeaktionen: CI-Pipeline (#99), versionierte Migrationen (#98), Completion-Zugriff aufräumen (#100)
+* Fokus für den nächsten Sprint: Sprint 5 „Qualitätsgesichertes Produkt“ – Produktrisiken bewerten und durch Tests nachweisen
+
+=== Reflexion
+- Wichtigste Erkenntnis: Ohne automatische Prüfung im Pull Request fiel weder der kaputte Build noch der versehentlich in `feature/dashboard-progress` statt `main` gemergte PR #96 auf. Daraus entstand die Tech-Story für eine CI-Pipeline (#99).
+- Größte Überraschung: Im Sprint hat sich unser Team verändert: Zwei Leute sind ausgestiegen, Orwa ist neu dazugekommen und Stan hat die Rolle als Scrum Master übernommen. Außerdem hat uns die Analyse zur Streak gezeigt, dass vorher mehr umgebaut werden muss als gedacht. Die Haken wurden gar nicht gespeichert, und die Regeln steckten in der Ansicht statt in der Domäne. Mit so viel Vorarbeit hatten wir nicht gerechnet.
