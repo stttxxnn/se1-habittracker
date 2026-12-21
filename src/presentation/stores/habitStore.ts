@@ -15,7 +15,8 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Completion state persists across navigation (store survives view unmount)
   const completedHabitIds = ref<Set<string>>(new Set())
-  const hiddenHabitIds = ref<Set<string>>(new Set())
+  // Tag, zu dem completedHabitIds gehört
+  const loadedDay = ref<string | null>(null)
 
   // Alle Tage, an denen ein Habit abgehakt wurde ('YYYY-MM-DD'), je Habit-ID
   const completedDatesByHabit = ref<Record<string, string[]>>({})
@@ -165,6 +166,17 @@ export const useHabitStore = defineStore('habit', () => {
     }
   }
 
+  // Haken und Streaks gelten je Kalendertag, an einem neuen Tag wird neu geladen
+  async function loadDay(date: string) {
+    if (date === loadedDay.value) return
+    completedHabitIds.value = new Set()
+    await loadCompletionsForToday(date)
+    if (error.value) return
+    completedHabitIds.value = new Set(habitsCompletionsToday.value.map(c => c.habit_id))
+    await loadCompletionHistory()
+    if (!error.value) loadedDay.value = date
+  }
+
   // Hält die Historie nach dem Ab- oder Anhaken aktuell, ohne alles neu zu laden
   function updateCompletedDates(habitId: string, date: string, completed: boolean) {
     const dates = (completedDatesByHabit.value[habitId] ?? []).filter(d => d !== date)
@@ -180,12 +192,12 @@ export const useHabitStore = defineStore('habit', () => {
   return {
     habits, habitsCompletionsToday,
     isLoading, error, habitToEdit,
-    completedHabitIds, hiddenHabitIds,
+    completedHabitIds,
     completedDatesByHabit, streaks,
     calculateDailyProgress,
     loadHabit, loadAllHabits, createHabit,
     updateHabit, deleteHabit,
-    toggleCompletion, loadCompletionsForToday, loadCompletionHistory,
+    toggleCompletion, loadCompletionsForToday, loadCompletionHistory, loadDay,
     setHabitToEdit, clearHabitToEdit, setHabits
   }
 })

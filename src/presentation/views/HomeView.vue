@@ -19,9 +19,7 @@ type HomeStats = { streakDays: number; habitsCount: number; vicesCount: number }
 const habitStore = useHabitStore()
 // storeToRefs preserves the Ref wrapper — without it, Pinia/reactive() auto-unwraps
 // refs to their raw value, making .value undefined and breaking .has() calls
-const { completedHabitIds, hiddenHabitIds } = storeToRefs(habitStore)
-const removalTimers = new Map<string, number>()
-const REMOVAL_DELAY_MS = 2500
+const { completedHabitIds } = storeToRefs(habitStore)
 
 // ─── Timeline-Hilfsfunktionen ──────────────────────────────────────────────
 
@@ -94,13 +92,9 @@ const dailyProgressPercent = computed(() =>
   )
 )
 
-const visibleHabits = computed(() =>
-  todayHabits.value.filter(h => !hiddenHabitIds.value.has(h.id))
-)
-
 // ─── Timeline-Blöcke ──────────────────────────────────────────────────────
 const timelineBlocks = computed(() =>
-  visibleHabits.value
+  todayHabits.value
     .filter(h => h.scheduledTime && h.duration != null)
     .map(h => {
       const dur = parseDuration(h.duration)
@@ -120,19 +114,6 @@ const timelineBlocks = computed(() =>
 // ─── Checkbox & Completion ────────────────────────────────────────────────
 function isHabitDone(id: string) { return completedHabitIds.value.has(id) }
 
-function scheduleHide(id: string) {
-  const t = window.setTimeout(() => {
-    hiddenHabitIds.value = new Set(hiddenHabitIds.value).add(id)
-    removalTimers.delete(id)
-  }, REMOVAL_DELAY_MS)
-  removalTimers.set(id, t)
-}
-
-function cancelHide(id: string) {
-  const t = removalTimers.get(id)
-  if (t !== undefined) { clearTimeout(t); removalTimers.delete(id) }
-}
-
 // Erneutes Antippen eines erledigten Habits fragt erst nach (#11)
 const undoCandidateId = ref<string | null>(null)
 
@@ -140,7 +121,6 @@ function onCheckboxChange(id: string, event: Event) {
   if (isHabitDone(id)) {
     // Der Browser hat den Haken schon entfernt; bis zur Bestätigung bleibt er gesetzt
     ;(event.target as HTMLInputElement).checked = true
-    cancelHide(id)
     undoCandidateId.value = id
     return
   }
@@ -154,9 +134,7 @@ function confirmUndo() {
 }
 
 function cancelUndo() {
-  const id = undoCandidateId.value
   undoCandidateId.value = null
-  if (id !== null && isHabitDone(id) && !hiddenHabitIds.value.has(id)) scheduleHide(id)
 }
 
 // TODO:
@@ -166,7 +144,6 @@ async function completeHabit(id: string) {
   const today = toIsoDate(new Date())
   const streakBefore = currentStreakOf(id)
   completedHabitIds.value = new Set(completedHabitIds.value).add(id)
-  scheduleHide(id)
   await habitStore.toggleCompletion(id, today, true)
   // Toast nur, wenn das Speichern geklappt hat und die Streak wirklich gewachsen ist
   if (!habitStore.error && currentStreakOf(id) > streakBefore) showStreakToast(currentStreakOf(id))
@@ -177,7 +154,7 @@ function uncompleteHabit(id: string) {
   const updated = new Set(completedHabitIds.value)
   updated.delete(id)
   completedHabitIds.value = updated
-  cancelHide(id)
+  streakToast.value = null
   habitStore.toggleCompletion(id, today, false)
 }
 
@@ -247,16 +224,11 @@ onMounted(async () => {
   if (habitStore.habits.length === 0) {
     await habitStore.loadAllHabits()
   }
-  if (completedHabitIds.value.size === 0) {
-    await habitStore.loadCompletionsForToday(toIsoDate(now.value))
-    //currently completedHabitsIds is not removed *yet*
-    completedHabitIds.value = new Set(habitStore.habitsCompletionsToday.map(completion => completion.habit_id)
-    )
-  }
-  if (Object.keys(habitStore.completedDatesByHabit).length === 0) {
-    await habitStore.loadCompletionHistory()
-  }
-  clockTimer = window.setInterval(() => { now.value = new Date() }, 60_000)
+  await habitStore.loadDay(toIsoDate(now.value))
+  clockTimer = window.setInterval(() => {
+    now.value = new Date()
+    void habitStore.loadDay(toIsoDate(now.value))
+  }, 60_000)
 })
 
 function handleEdit(habit: import('@/domain/models/Habit').Habit) {
@@ -273,8 +245,6 @@ function handleOpenEditSelection() {
 onUnmounted(() => {
   if (clockTimer !== undefined) clearInterval(clockTimer)
   if (streakToastTimer !== undefined) clearTimeout(streakToastTimer)
-  for (const t of removalTimers.values()) clearTimeout(t)
-  removalTimers.clear()
 })
 </script>
 
@@ -325,7 +295,7 @@ onUnmounted(() => {
       <p v-else-if="habitStore.error" class="habit-error">{{ habitStore.error }}</p>
 
       <TransitionGroup v-else tag="ul" name="habit-fade" class="habit-list">
-        <li v-for="habit in visibleHabits" :key="habit.id" class="habit-list-item"
+        <li v-for="habit in todayHabits" :key="habit.id" class="habit-list-item"
           :class="{ done: isHabitDone(habit.id) }">
           <span class="habit-color-dot" :style="{ backgroundColor: habit.color ?? '#7437d8' }"></span>
           <span class="habit-time">
