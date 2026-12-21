@@ -7,6 +7,7 @@ import HabitDeleteView from '@/presentation/views/HabitDeleteView.vue'
 import SettingsView from '@/presentation/views/SettingsView.vue'
 // import CalendarView from '@/presentation/views/CalendarView.vue'
 import AnalyticsView from '@/presentation/views/AnalyticsView.vue'
+import OfflineBanner from '@/presentation/components/OfflineBanner.vue'
 
 const currentView = ref('home')
 
@@ -24,6 +25,8 @@ async function changeView(view: string) {
 </script>
 
 <template>
+  <OfflineBanner />
+
   <HomeView
     v-if="currentView === 'home'"
     :current-view="currentView"
