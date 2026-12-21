@@ -34,6 +34,8 @@ const SELECT_COLS =
 const SELECT_COLS_COMPLETIONS =
   'id, habit_id, user_id, created_at, completed_date, is_completed'
 
+const PAGE_SIZE = 1000
+
 export class SupabaseHabitAdapter implements HabitRepositoryPort {
 
   // Mapping: DB-Zeile → sauberes Domänen-Objekt
@@ -250,15 +252,23 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
 
   async getAllCompletions(): Promise<HabitCompletion[]> {
       // Pro Habit und Tag gibt es genau eine Zeile (unique index habit_id + completed_date),
-      // abgehakt sind die Zeilen mit is_completed = true
-      const { data, error } = await supabase
-          .from('habit_completions')
-          .select(SELECT_COLS_COMPLETIONS)
-          .eq('is_completed', true)
-          .order('completed_date', { ascending: true })
-      if (error) {
-          throw new Error(`Fehler beim Laden aller Habit Completions: ${error.message}`)
+      // abgehakt sind die Zeilen mit is_completed = true.
+      // Supabase liefert je Anfrage nur eine begrenzte Zahl Zeilen, deshalb wird in Seiten geladen.
+      const rows: CompletionRow[] = []
+      for (;;) {
+          const { data, error, count } = await supabase
+              .from('habit_completions')
+              .select(SELECT_COLS_COMPLETIONS, { count: 'exact' })
+              .eq('is_completed', true)
+              .order('completed_date', { ascending: true })
+              .order('id', { ascending: true })
+              .range(rows.length, rows.length + PAGE_SIZE - 1)
+          if (error) {
+              throw new Error(`Fehler beim Laden aller Habit Completions: ${error.message}`)
+          }
+          rows.push(...(data as CompletionRow[]))
+          if (data.length === 0 || rows.length >= (count ?? 0)) break
       }
-      return (data ?? []).map(row => this.mapToHabitCompletion(row as CompletionRow))
+      return rows.map(row => this.mapToHabitCompletion(row))
   }
 }
