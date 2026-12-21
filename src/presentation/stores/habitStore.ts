@@ -15,7 +15,8 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Completion state persists across navigation (store survives view unmount)
   const completedHabitIds = ref<Set<string>>(new Set())
-  // Tag, zu dem completedHabitIds gehört
+  // Tag, zu dem completedHabitIds gehört, und letzter Tag, der vollständig geladen wurde
+  let shownDay: string | null = null
   const loadedDay = ref<string | null>(null)
 
   // Alle Tage, an denen ein Habit abgehakt wurde ('YYYY-MM-DD'), je Habit-ID
@@ -169,12 +170,30 @@ export const useHabitStore = defineStore('habit', () => {
   // Haken und Streaks gelten je Kalendertag, an einem neuen Tag wird neu geladen
   async function loadDay(date: string) {
     if (date === loadedDay.value) return
-    completedHabitIds.value = new Set()
-    await loadCompletionsForToday(date)
-    if (error.value) return
+    // Nur beim Datumswechsel leeren: Ein erneuter Versuch darf offline gesetzte Haken nicht entfernen
+    if (date !== shownDay) {
+      completedHabitIds.value = new Set()
+      shownDay = date
+    }
+
+    // Ein Tageswechsel lädt im Hintergrund: Ohne Verbindung bleibt die Liste bedienbar,
+    // beim nächsten Takt wird es erneut versucht
+    const isDayChange = loadedDay.value !== null
+    if (isDayChange) {
+      try {
+        habitsCompletionsToday.value = await useCases.getCompletionsForDay.execute(date)
+      } catch {
+        return
+      }
+    } else {
+      await loadCompletionsForToday(date)
+      if (error.value) return
+    }
     completedHabitIds.value = new Set(habitsCompletionsToday.value.map(c => c.habit_id))
+
     await loadCompletionHistory()
     if (!error.value) loadedDay.value = date
+    else if (isDayChange) error.value = null
   }
 
   // Hält die Historie nach dem Ab- oder Anhaken aktuell, ohne alles neu zu laden
