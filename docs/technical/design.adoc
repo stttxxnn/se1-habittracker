@@ -97,7 +97,7 @@ title Component Diagram – HabitTracker Client & Backend
 
 Container_Boundary(client_pwa, "Client-Seitige PWA (Browser)") {
   Component(app_vue, "App.vue", "Vue 3 / TypeScript", "Zentraler Einstiegspunkt der Frontend-Anwendung; steuert aktuell die angezeigte View über einen einfachen View-State")
-  Component(ui_comp, "Views / UI Screens", "Vue 3 Components", "Enthält HomeView, CalendarView, AnalyticsView, SettingsView und HabitCreateView als grobes Layout-Skeleton der Wireframes")
+  Component(ui_comp, "Views / UI Screens", "Vue 3 Components", "Enthält HomeView, AnalyticsView, SettingsView und HabitCreateView als grobes Layout-Skeleton der Wireframes")
   Component(bottom_nav, "BottomNav.vue", "Vue 3 Component", "Wiederverwendbare untere Navigation für die Hauptbereiche der App")
   Component(store_comp, "Habit Store", "Pinia Store", "Hält den reaktiven Zustand der Gewohnheiten und steuert UI-Updates")
   Component(domain_core, "Habit Domain Core", "Pure TypeScript", "Berechnet Erfolgsketten, validiert Einträge und verwaltet die Recovery-Logik")
