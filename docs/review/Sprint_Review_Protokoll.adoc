@@ -82,7 +82,7 @@ Datum:: 12. Oktober - 8. November 2026 (Restarbeiten bis 20. November)
 ** Vitest eingerichtet, erste Unit-Tests (Tagesfortschritt) – PR #94
 ** Technische Schulden dokumentiert (`technical-debt.adoc`) – #87, PR #93
 ** Streak-Berechnung und -Anzeige, Build-Reparatur – PR #97
-* Links zu Nachweisen: `docs/design-analysis/`, `docs/technical/technical-debt.adoc`, Project Board „HabitTracker Board“
+* Links zu Nachweisen: `docs/design-analysis/` (Branch `docs/design-impact-analysis`, noch nicht auf `main`), `docs/technical/technical-debt.adoc`, Project Board „HabitTracker Board“
 
 === Feedback
 * Positiv: Product Owner im Review von PR #97: Der Fund des seit Wochen kaputten Builds (`vue-tsc` 1.8 mit TypeScript 5.9) war der wichtigste Beitrag des PRs; die Streak-Berechnung passt inhaltlich.
