@@ -20,7 +20,9 @@
         "undoQuestion": "Undo completion?",
         "undoConfirm": "Yes",
         "undoCancel": "Cancel",
-        "streakToast": "🔥 Streak +1"
+        "streakToast": "🔥 Streak +1",
+        "deleteQuestion": "Delete habit?",
+        "deleteWarning": "This cannot be undone."
     },
     "weekdays": {
         "mon": "Mon",

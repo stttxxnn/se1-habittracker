@@ -241,6 +241,15 @@ function handleOpenEditSelection() {
   emit('changeView', 'habitEdit')
 }
 
+// Löschen nimmt auch alle Haken mit, deshalb erst nach Bestätigung (#154)
+const deleteCandidate = ref<{ id: string; title: string } | null>(null)
+
+function confirmDelete() {
+  const habit = deleteCandidate.value
+  deleteCandidate.value = null
+  if (habit !== null) habitStore.deleteHabit(habit.id)
+}
+
 // Beim Verlassen der View: Timer aufräumen
 onUnmounted(() => {
   if (clockTimer !== undefined) clearInterval(clockTimer)
@@ -309,7 +318,7 @@ onUnmounted(() => {
               :title="`${currentStreakOf(habit.id)} ${labels.home.streak}`">🔥 {{ currentStreakOf(habit.id) }}</span>
           </span>
           <button class="habit-action-btn" type="button" @click="handleEdit(habit)" title="Bearbeiten">✎</button>
-          <button class="habit-action-btn" type="button" @click="habitStore.deleteHabit(habit.id)"
+          <button class="habit-action-btn" type="button" @click="deleteCandidate = habit"
             title="Löschen">×</button>
           <input type="checkbox" class="habit-checkbox" :checked="isHabitDone(habit.id)" :aria-label="habit.title"
             @change="onCheckboxChange(habit.id, $event)" />
@@ -321,12 +330,27 @@ onUnmounted(() => {
       </p>
     </section>
 
-    <div v-if="undoCandidateId !== null" class="undo-overlay" @click.self="cancelUndo">
-      <div class="undo-dialog" role="dialog" aria-modal="true" aria-labelledby="undo-title">
-        <p id="undo-title" class="undo-title">{{ labels.home.undoQuestion }}</p>
-        <div class="undo-actions">
-          <button type="button" class="undo-cancel" @click="cancelUndo">{{ labels.home.undoCancel }}</button>
-          <button type="button" class="undo-confirm" @click="confirmUndo">{{ labels.home.undoConfirm }}</button>
+    <div v-if="undoCandidateId !== null" class="confirm-overlay" @click.self="cancelUndo">
+      <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="undo-title">
+        <p id="undo-title" class="confirm-title">{{ labels.home.undoQuestion }}</p>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-cancel" @click="cancelUndo">{{ labels.home.undoCancel }}</button>
+          <button type="button" class="confirm-accept" @click="confirmUndo">{{ labels.home.undoConfirm }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="deleteCandidate !== null" class="confirm-overlay" @click.self="deleteCandidate = null">
+      <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <p id="delete-title" class="confirm-title">{{ labels.home.deleteQuestion }}</p>
+        <p class="confirm-text">{{ deleteCandidate.title }}: {{ labels.home.deleteWarning }}</p>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-cancel" @click="deleteCandidate = null">
+            {{ labels.habitDelete.confirmNo }}
+          </button>
+          <button type="button" class="confirm-delete" @click="confirmDelete">
+            {{ labels.habitDelete.confirmYes }}
+          </button>
         </div>
       </div>
     </div>
@@ -619,7 +643,7 @@ onUnmounted(() => {
   text-align: center;
 }
 
-.undo-overlay {
+.confirm-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.35);
@@ -628,7 +652,7 @@ onUnmounted(() => {
   z-index: 20;
 }
 
-.undo-dialog {
+.confirm-dialog {
   background: white;
   border-radius: 14px;
   padding: 20px;
@@ -636,18 +660,18 @@ onUnmounted(() => {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
-.undo-title {
+.confirm-title {
   margin: 0 0 16px;
   font-weight: 700;
   text-align: center;
 }
 
-.undo-actions {
+.confirm-actions {
   display: flex;
   gap: 10px;
 }
 
-.undo-actions button {
+.confirm-actions button {
   flex: 1;
   border: none;
   border-radius: 10px;
@@ -656,14 +680,25 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
-.undo-cancel {
+.confirm-cancel {
   background: #f1f1f1;
   color: #333;
 }
 
-.undo-confirm {
+.confirm-accept {
   background: #7437d8;
   color: white;
+}
+
+.confirm-actions .confirm-delete {
+  background: #d9534f;
+  color: white;
+}
+
+.confirm-text {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  text-align: center;
 }
 
 .streak-toast {
