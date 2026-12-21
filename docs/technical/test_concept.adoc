@@ -1,5 +1,5 @@
-= Testkonzept: {project-name}
-Vorname Nachname <email@domain.org>; Vorname2 Nachname2 <email2@domain.org>; Vorname3 Nachname3 <email3@domain.org>
+= Testkonzept: HabitTracker
+Team C1
 {localdatetime}
 include::../_includes/default-attributes.inc.adoc[]
 // Platzhalter für weitere Dokumenten-Attribute
@@ -22,17 +22,17 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Betroffene Qualitätsanforderung: Zuverlässigkeit (Offline-Fähigkeit) laut Produktkonzept: „Zentrale Tracking-Funktionen sind auch ohne Internetverbindung uneingeschränkt und stabil nutzbar.“
 
-* Eintrittswahrscheinlichkeit: Hoch, da bei mobiler Nutzung Netzunterbrechungen auftreten können und im untersuchten Code keine dauerhafte Offline-Speicherung gefunden wurde. Zudem kann bei einem Verbindungsfehler eine irreführende Fehlermeldung angezeigt werden, die besagt, dass die Gewohnheit nicht gefunden wurde.
+* Eintrittswahrscheinlichkeit: Hoch, da bei mobiler Nutzung Netzunterbrechungen auftreten können. Vor der Umsetzung aus #132 gab es keine Offline-Speicherung, und bei einem Verbindungsfehler erschien die irreführende Meldung, die Gewohnheit sei nicht gefunden worden.
 
 * Auswirkung: Hoch, da erfasste Fortschrittsdaten verloren gehen können und der Nutzer die Ursache des Fehlers möglicherweise nicht erkennt.
 
 * Risikostufe: Hoch.
 
-* Testschwerpunkt: Erledigungen sollen auch ohne Internetverbindung erhalten bleiben und bei Netzwiederkehr synchronisiert werden. Falls die Offline-Speicherung noch nicht umgesetzt ist, muss ein Speicherfehler verständlich angezeigt werden. Diese Fehlerbehandlung ersetzt jedoch nicht die geforderte Offline-Fähigkeit. Nachweis im Sprint Review.
+* Testschwerpunkt: Erledigungen bleiben ohne Internetverbindung erhalten und werden bei Netzwiederkehr synchronisiert.
 
-* Teststufe: Manueller Systemtest (Browser offline schalten und Verhalten bei erneuter Internetverbindung überprüfen).
+* Teststufe: Unit-Tests der Warteschlange und manueller Systemtest (Browser offline schalten und Verhalten bei erneuter Internetverbindung überprüfen).
 
-* Offene Frage: Wird die Offline-Speicherung in diesem Sprint umgesetzt oder bewusst zurückgestellt?
+* Stand: Das Offline-Abhaken ist mit #132 (Pull Request #138) umgesetzt. Der Nachtest ist bestanden und in #111 dokumentiert.
 
 
 ==== PR-02: Falsche Datumszuordnung von Erledigungen
@@ -60,18 +60,17 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Betroffene Anforderung: Hauptfunktion „Zeitpläne mit täglichen, wöchentlichen oder selbstdefinierten Intervallen“ (Produktkonzept, Priorität Hoch).
 
-* Eintrittswahrscheinlichkeit: Mittel. Annahme: Monatliche Gewohnheiten werden seltener angelegt als tägliche oder wöchentliche Gewohnheiten. Wenn eine monatliche Gewohnheit angelegt wird, erscheint sie aufgrund der bisherigen Filterlogik täglich.
+* Eintrittswahrscheinlichkeit: Mittel. Annahme: Monatliche Gewohnheiten werden seltener angelegt als tägliche oder wöchentliche Gewohnheiten. Aufgrund der ursprünglichen Filterlogik wurden monatliche Gewohnheiten täglich angezeigt.
 
 * Auswirkung: Mittel, da die Tagesplanung des Nutzers beeinträchtigt werden kann.
 
 * Risikostufe: Mittel, unter der Annahme, dass monatliche Gewohnheiten nur an bestimmten Tagen angezeigt werden sollen.
 
-* Testschwerpunkt: Korrekte Filterung und Anzeige monatlich wiederkehrender Gewohnheiten. Das Risiko wird nach Klärung der fachlichen Regel durch reguläre Unit-Tests der Fälligkeitsregel abgedeckt.
+* Testschwerpunkt: Korrekte Filterung und Anzeige monatlich wiederkehrender Gewohnheiten im Abstand von vier Wochen (28 Tagen). Die Wiederholungsregel wird durch Unit-Tests überprüft.
 
-* Teststufe: Unit-Test. Voraussetzung: Die Fälligkeitsregel wird aus der HomeView in eine separat testbare Domänenfunktion ausgelagert.
+* Teststufe: Unit-Test der Fälligkeitsregel, die bereits aus der HomeView in eine separat testbare Domänenfunktion ausgelagert wurde.
 
-* Offene Frage: An welchem Tag des Monats soll eine monatliche Gewohnheit angezeigt werden?
-
+* Entscheidung: Monatliche Gewohnheiten werden alle vier Wochen (28 Tage) fällig.
 
 ==== PR-04: Ungültige Verbindung nach dem Löschen eines Ankers
 
@@ -79,7 +78,7 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Betroffene Anforderung: Story #19 Habit Stacking. Akzeptanzkriterium: Stack auflösen, ohne die verbundenen Gewohnheiten zu löschen.
 
-* Voraussetzung: Habit Stacking (#19) wird in diesem Sprint umgesetzt. Im untersuchten Code gibt es noch keine entsprechende Anker-Verbindung.
+* Voraussetzung: Habit Stacking mit Anker-Gewohnheiten (#19) wird in Sprint 6 umgesetzt und anschließend durch einen Integrationstest überprüft.
 
 * Eintrittswahrscheinlichkeit: Mittel, da Nutzer bestehende Anker löschen können und die Verbindungen dabei korrekt behandelt werden müssen.
 
@@ -131,6 +130,25 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Offene Frage: Keine fachlichen Fragen offen.
 
+=== Abdeckung der Produktrisiken
+
+* PR-01 – Offline-Abhaken:
+Offline gesetzte oder entfernte Haken werden im Browser zwischengespeichert und bei erneuter Verbindung synchronisiert (#132). Die Warteschlange ist durch Unit-Tests abgedeckt, der manuelle Nachtest in #111 ist bestanden.
+
+* PR-02 – Falsche Datumszuordnung:
+Die korrekte Zuordnung von Erledigungen zum jeweiligen Kalendertag wird durch Unit-Tests geprüft. Der manuelle Systemtest über Mitternacht wurde ebenfalls durchgeführt. Der Nachtest ist in Issue #112 dokumentiert und wurde mit Pull Request #119 übernommen.
+
+* PR-03 – Monatliche Gewohnheiten:
+Das Team hat entschieden, dass monatliche Gewohnheiten alle vier Wochen (28 Tage) fällig werden sollen. Diese Wiederholungsregel wurde im Rahmen von Pull Request #126 umgesetzt und getestet.
+
+* PR-04 – Habit Stacking:
+Das Team hat entschieden, Habit Stacking mit Anker-Gewohnheiten umzusetzen. Nach der Umsetzung soll durch einen Integrationstest überprüft werden, ob beim Löschen einer Anker-Gewohnheit die verbundenen Gewohnheiten erhalten bleiben und keine ungültigen Verbindungen entstehen.
+
+* PR-05 – Ungültiger Titel:
+Die Titelvalidierung wird durch Unit-Tests geprüft. Dabei wird sichergestellt, dass Gewohnheiten mit einem leeren Titel oder einem Titel, der nur aus Leerzeichen besteht, nicht erstellt werden können. Für dieses Risiko sind bereits automatisierte Testfälle vorhanden.
+
+* PR-06 – Doppelte Erstellung:
+Durch eine Codeprüfung wurde festgestellt, dass der Speichern-Button während des Speichervorgangs deaktiviert wird. Der zusätzliche manuelle Regressionstest wurde durchgeführt und bestanden. Das Testergebnis ist im geschlossenen Issue #116 dokumentiert.
 
 == Testarten
 
@@ -146,20 +164,21 @@ Unit-Tests prüfen einzelne Klassen oder Funktionen isoliert voneinander.
 | Sicherstellung der korrekten Funktionsweise einzelner Komponenten in Isolation
 
 | Umfang
-| Alle Service- und Domänenklassen; Fokus auf Geschäftslogik
+| Fachliche Logik wie Titelvalidierung, Datumszuordnung, Wiederholungsregeln, Tagesfortschritt, Streaks, Heatmap und die Offline-Warteschlange.
 
 | Werkzeug
-| [z. B. JUnit 5, Pytest, Jest]
+| Vitest.
 
 | Mocking (Faken / Simulieren)
-| [z. B. Mockito, unittest.mock — externe Abhängigkeiten werden gemockt]
+| Externe Abhängigkeiten werden bei Bedarf mit `vi.fn()` simuliert, beispielsweise das Repository beim Test des CreateHabitService.
 
 | Abdeckungsziel
-| [z. B. mind. 80 % Zeilenabdeckung auf der Service-Schicht]
+| Abdeckung der wichtigsten fachlichen Funktionen und priorisierten Produktrisiken.
 
 | Ausführung
-| Lokal bei jedem Build; automatisch in der CI-Pipeline bei jedem Push
+| Lokal mit `npm test` vor jedem Pull Request und automatisch in der CI.
 |===
+
 
 === Integrationstests
 
@@ -173,40 +192,19 @@ Integrationstests prüfen das Zusammenspiel mehrerer Komponenten, z. B. Service 
 | Sicherstellung der korrekten Kommunikation zwischen Komponenten und mit externen Systemen
 
 | Umfang
-| [z. B. REST-Endpunkte, Datenbankzugriffe, externe API-Aufrufe]
+| Zusammenspiel zwischen Fachlogik, Datenbank-Adapter und Datenbank, insbesondere bei Habit Stacking.
 
 | Werkzeug
-| [z. B. Spring Boot Test, Testcontainers, Supertest]
+| Für die geplanten Integrationstests können Vitest und Supabase verwendet werden.
 
 | Testdaten
-| [z. B. dedizierte Testdatenbank, In-Memory-Datenbank, Fixtures]
+| Speziell für die Tests erstellte Gewohnheiten und Anker-Verbindungen.
 
 | Ausführung
-| Automatisch in der CI-Pipeline; nicht zwingend bei jedem lokalen Build
+| Automatisierte Integrationstests sind bisher nicht vorhanden. Sie sollen insbesondere für Habit Stacking ergänzt werden.
 |===
 
-=== Optional: End-to-End-Tests (E2E)
 
-E2E-Tests simulieren echte Nutzerinteraktionen durch die gesamte Anwendung.
-
-//E2E-Tests sind optional und sollten erst betrachtet werden, wenn alle anderen Testarten ausreichend berücksichtigt wurden.
-
-[cols="1,3", options="header"]
-|===
-| Aspekt | Beschreibung
-
-| Ziel
-| Sicherstellung der wichtigsten Interaktionen aus Endnutzerperspektive
-
-| Umfang
-| [z. B. Login, Kernfunktion A, Kernfunktion B — nur kritische Pfade]
-
-| Werkzeug
-| [z. B. Cypress, Playwright, Selenium]
-
-| Ausführung
-| [z. B. manuell vor jedem Release; oder automatisch auf Staging-Umgebung]
-|===
 
 === Manuelle Tests
 
@@ -220,13 +218,14 @@ Hier werden alle Tests aufgeführt, die nicht automatisiert werden können.
 | Überprüfung von Usability, visueller Korrektheit und explorativem Testen
 
 | Umfang
-| [z. B. UI-Design, Responsivität, neue Features vor dem Sprint Review]
+| Offline-Abhaken, Datumszuordnung über Mitternacht und Vermeidung doppelter Gewohnheiten.
 
 | Vorgehen
-| [z. B. Exploratives Testen durch Teammitglied, das das Feature nicht implementiert hat]
+| Die Anwendung wird im Browser gestartet und die festgelegten Testfälle werden durchgeführt. Das tatsächliche Verhalten wird mit dem erwarteten Verhalten verglichen.
 
 | Dokumentation
-| [z. B. Testergebnisse als Kommentar in GitIssue]
+| Testergebnisse und gefundene Fehler werden in den entsprechenden GitHub-Issues dokumentiert, beispielsweise in #111, #112 und #116.
+
 |===
 
 == Nicht getestet
@@ -237,15 +236,28 @@ Es ist genauso wichtig zu dokumentieren, was bewusst NICHT getestet wird — und
 |===
 | Bereich | Begründung
 
-| [z. B. Infrastruktur-Code (Docker, CI-Konfiguration)]
-| [z. B. Zu aufwändig für den Projektumfang; wird durch manuelle Überprüfung abgedeckt]
+| Supabase
+| Die internen Funktionen von Supabase werden nicht selbst getestet. Geprüft wird die Nutzung durch unsere Anwendung.
 
-| [z. B. Drittanbieter-Bibliotheken]
-| [z. B. Vertrauen in externe Qualitätssicherung der Bibliothek]
+| UI-Styles
+| Farben, Schriftgrößen und Abstände werden nicht automatisiert getestet, da der Schwerpunkt auf der Funktionalität liegt.
 
-| [Weiterer Bereich]
-| [Begründung]
+| Drittanbieter-Bibliotheken
+| Die internen Funktionen verwendeter Bibliotheken werden nicht erneut getestet.
+
+| Automatisierte End-to-End-Tests (E2E)
+| Der Schwerpunkt liegt auf Unit-Tests und manuellen Systemtests. Ein automatisiertes E2E-Testframework wird bisher nicht eingesetzt.
+
 |===
+
+
+=== Verbleibende Produktrisiken
+
+* PR-01 – Offline-Abhaken:
+Die Anwendung lässt sich ohne Verbindung nicht neu laden, weil es noch keinen Service Worker gibt (#135). Anlegen, Bearbeiten und Löschen funktionieren offline nicht. Ändern zwei Geräte denselben Haken, gilt die zuletzt synchronisierte Änderung (#31).
+
+* PR-04 – Habit Stacking:
+Habit Stacking mit Anker-Gewohnheiten ist noch nicht vollständig umgesetzt. Dadurch besteht weiterhin das Risiko, dass beim Löschen einer Anker-Gewohnheit ungültige Verbindungen entstehen. Die Funktion soll in Sprint 6 umgesetzt werden. Anschließend soll durch einen Integrationstest überprüft werden, ob die verbundenen Gewohnheiten erhalten bleiben und ungültige Verbindungen vermieden werden.
 
 == Werkzeuge & Frameworks
 
@@ -253,53 +265,39 @@ Es ist genauso wichtig zu dokumentieren, was bewusst NICHT getestet wird — und
 |===
 | Werkzeug | Zweck | Dokumentation
 
-| [z. B. JUnit 5]
-| Unit- und Integrationstests (Backend)
-| https://junit.org/junit5/
+| Vitest
+| Automatisierte Unit-Tests und Mocking von Abhängigkeiten.
+| https://vitest.dev/
 
-| [z. B. Mockito]
-| Mocking von Abhängigkeiten in Unit-Tests
-| https://site.mockito.org/
+| vue-tsc
+| Überprüfung der TypeScript-Typen.
+| https://github.com/vuejs/language-tools
 
-| [z. B. Testcontainers]
-| Datenbankintegrationstests mit echtem Container
-| https://testcontainers.com/
+| Vite
+| Lokaler Start und Build der Anwendung.
+| https://vite.dev/
 
-| [z. B. Cypress]
-| End-to-End-Tests im Browser
-| https://www.cypress.io/
+| Browser-Entwicklertools
+| Durchführung manueller Tests und Simulation einer fehlenden Internetverbindung.
+| Entwicklertools des Browsers
 
-| [z. B. JaCoCo]
-| Messung der Testabdeckung
-| https://www.jacoco.org/
+| GitHub Actions
+| Typprüfung, Unit-Tests und Build bei jedem Pull Request.
+| https://docs.github.com/actions
+
+| GitHub Issues
+| Dokumentation von Testergebnissen und gefundenen Fehlern.
+| https://docs.github.com/
+
 |===
 
 == Testabdeckung
 
-_Definiert die angestrebten Mindestwerte für die Testabdeckung._
+Die Testabdeckung orientiert sich an den identifizierten Produktrisiken. Der Schwerpunkt liegt auf wichtigen fachlichen Funktionen und Risiken mit hohen Auswirkungen.
 
-[cols="1,1,2", options="header"]
-|===
-| Schicht | Zielwert | Bemerkung
+Ein fester prozentualer Zielwert wird derzeit nicht festgelegt. Stattdessen sollen insbesondere die priorisierten Produktrisiken durch geeignete Unit-Tests, Integrationstests oder manuelle Systemtests abgedeckt werden.
 
-| Service-Schicht
-| [z. B. ≥ 80 %]
-| Geschäftslogik hat höchste Priorität
-
-| Persistenz-Schicht
-| [z. B. ≥ 60 %]
-| Grundlegende CRUD-Operationen abgedeckt
-
-| Controller / API
-| [z. B. ≥ 70 %]
-| Wichtigste Endpunkte per Integrationstest abgedeckt
-
-| Frontend-Komponenten
-| [z. B. ≥ 50 %]
-| Fokus auf wiederverwendbare Kernkomponenten
-|===
-
-NOTE: Abdeckung ist kein Selbstzweck. 80 % sinnlose Tests sind schlechter als 60 % gut durchdachte Tests. Qualität der Tests ist wichtiger als der Prozentwert.
+Bei neuen Funktionen und gefundenen Fehlern werden bei Bedarf weitere Testfälle ergänzt.
 
 == Integration in den Entwicklungsprozess
 
@@ -308,15 +306,15 @@ NOTE: Abdeckung ist kein Selbstzweck. 80 % sinnlose Tests sind schlechter als 60
 [source,bash]
 ----
 # Alle Unit-Tests ausführen
-[z. B.  pytest  |  npm test]
+npm test
 
-# Testabdeckung prüfen
-[z. B.  pytest --cov]
+# Typprüfung durchführen und Anwendung bauen
+npm run build
 ----
 
 ==== CI-Pipeline
 
-Tests werden automatisch bei jedem Push im Repository ausgeführt. Je nach Testart können unterschiedliche Trigger und Umgebungen sinnvoll sein. Die Konfiguration der CI-Pipeline sollte sicherstellen, dass alle Tests zuverlässig und schnell ausgeführt werden.
+Typprüfung, Unit-Tests und Build laufen mit GitHub Actions (`.github/workflows/tests.yaml`, Issue #99). Vor dem Pull Request werden Tests und Build zusätzlich lokal ausgeführt.
 
 * Die CI-Pipeline führt alle Tests aus, die in der `vite.config.ts` definiert sind. Derzeit handelt es sich dabei um Unit-Tests, die als `src/\**/\\__tests__/*.test.ts` definiert sind.
 * Die CI-Pipeline läuft bei jedem Pull Request auf `main` und führt Typprüfung, Unit-Tests und Build aus.
@@ -324,14 +322,8 @@ Tests werden automatisch bei jedem Push im Repository ausgeführt. Je nach Testa
 
 === Definition of Done
 
-//Bitte anpassen und nur das aufnehmen, was tatsächlich auch durchgeführt wird.
-Folgende Testkriterien sind Teil unserer Definition of Done:
+Die verbindlichen Testregeln und Kriterien für die Fertigstellung einer Aufgabe sind in der xref:../team/teamcharter.adoc[Teamcharta] unter „Definition of Done“ dokumentiert.
 
-* [ ] Alle bestehenden Tests sind grün
-* [ ] Neue Funktionalität ist durch Unit-Tests abgedeckt
-* [ ] Die Mindest-Testabdeckung wird nicht unterschritten
-* [ ] Manuelle Tests für neue Features wurden durchgeführt
-* [ ] Keine bekannten kritischen Fehler sind offen
 
 == Fehlerbehandlung & Bugtracking
 
@@ -340,14 +332,35 @@ Folgende Testkriterien sind Teil unserer Definition of Done:
 | Aspekt | Beschreibung
 
 | Wo werden Bugs erfasst?
-| [z. B. Als Issue mit Label "Bug" in GitHub Issues]
+| Gefundene Fehler werden als GitHub-Issue mit dem Label bug erfasst. Testergebnisse werden in den entsprechenden Issues dokumentiert, beispielsweise in #111 und #112.
 
 | Priorisierung
-| [z. B. kritische Bugs werden sofort im laufenden Sprint behoben; andere ins Backlog]
+| Fehler werden anhand ihrer Auswirkungen auf die Anwendung bewertet und entsprechend ihrer Priorität bearbeitet.
 
 | Reproduzierbarkeit
-| [z. B. Jeder Bug-Report enthält Schritte zur Reproduktion, erwartetes und tatsächliches Verhalten]
+| Jeder Bug-Report enthält eine Beschreibung des Fehlers, die Schritte zur Reproduktion sowie das erwartete und tatsächliche Verhalten.
+
 |===
+
+== Offene Befunde und Vorbereitung für Sprint 6
+
+[cols="1,3,1", options="header"]
+|===
+| Risiko | Geplante Maßnahme | Priorität
+
+| PR-01
+| Offline-Abhaken ist umgesetzt (#132). Offen ist das Neuladen ohne Verbindung (#135).
+| Niedrig
+
+| PR-04
+| Habit Stacking mit Anker-Gewohnheiten implementieren. Anschließend durch einen Integrationstest überprüfen, dass beim Löschen einer Anker-Gewohnheit keine ungültigen Verbindungen entstehen und die verbundenen Gewohnheiten erhalten bleiben.
+| Hoch
+
+|===
+
+Habit Stacking wurde vom Team als Aufgabe für Sprint 6 festgelegt.
+
+Die manuellen Tests zu PR-02 und PR-06 wurden bereits durchgeführt. Die Wiederholungsregel zu PR-03 wurde mit Pull Request #126 umgesetzt und getestet.
 
 _Dieses Testkonzept wird bei Bedarf aktualisiert — insbesondere wenn neue Testarten eingeführt,
 Werkzeuge gewechselt oder Abdeckungsziele angepasst werden._
