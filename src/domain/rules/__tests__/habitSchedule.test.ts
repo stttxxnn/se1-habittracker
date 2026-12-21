@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Habit } from '@/domain/models/Habit'
-import { isScheduledFor, weekdayOf } from '@/domain/rules/habitSchedule'
+import { isScheduledFor, weekdayOf, isActive } from '@/domain/rules/habitSchedule'
 
 // Charakterisierungstests: halten das Verhalten fest, das bisher in HomeView (todayHabits) stand.
 // Datumswerte immer mit new Date(jahr, monatIndex, tag) in lokaler Zeit bauen,
@@ -55,10 +55,85 @@ describe('isScheduledFor', () => {
     expect(isScheduledFor(habit({ periodicity: 'weekly', weekdays: [] }), MONDAY)).toBe(false)
   })
 
-  // Heutiges Verhalten, fachlich noch offen: eine echte Monatsregel kommt mit #77
-  it('zeigt monthly-Habits vorerst an jedem Tag an', () => {
-    const monthly = habit({ periodicity: 'monthly' })
-    expect(isScheduledFor(monthly, MONDAY)).toBe(true)
-    expect(isScheduledFor(monthly, TUESDAY)).toBe(true)
+  describe('PR-03: Monatliche Gewohnheiten alle 28 Tage', () => {
+    const monthly = habit({
+      periodicity: 'monthly',
+      createdAt: new Date(2026, 2, 31),
+    })
+
+    const cases = [
+      ['28 Tage vor dem Anlegedatum', new Date(2026, 2, 3), false],
+      ['am Anlegedatum', new Date(2026, 2, 31), true],
+      ['nach einem Tag', new Date(2026, 3, 1), false],
+      ['nach 27 Tagen', new Date(2026, 3, 27), false],
+      ['nach 28 Tagen', new Date(2026, 3, 28), true],
+      ['nach 29 Tagen', new Date(2026, 3, 29), false],
+      ['am Monatsende nach 30 Tagen', new Date(2026, 3, 30), false],
+      ['nach 56 Tagen', new Date(2026, 4, 26), true],
+    ] as const
+
+    it.each(cases)('%s', (_name, date, expected) => {
+      expect(isScheduledFor(monthly, date)).toBe(expected)
+    })
+
+    it('berücksichtigt den Februar mit 28 Tagen', () => {
+      const monthly = habit({
+        periodicity: 'monthly',
+        createdAt: new Date(2026, 1, 1),
+      })
+
+      expect(isScheduledFor(monthly, new Date(2026, 1, 28))).toBe(false)
+      expect(isScheduledFor(monthly, new Date(2026, 2, 1))).toBe(true)
+    })
+
+    it('berücksichtigt den Februar im Schaltjahr', () => {
+      const monthly = habit({
+        periodicity: 'monthly',
+        createdAt: new Date(2028, 1, 1),
+      })
+
+      expect(isScheduledFor(monthly, new Date(2028, 1, 29))).toBe(true)
+      expect(isScheduledFor(monthly, new Date(2028, 2, 1))).toBe(false)
+    })
+  })
+
+  // Status „pausiert" (#128): blendet unabhängig von periodicity immer aus
+  it('blendet pausierte daily-Habits aus', () => {
+    const paused = habit({ periodicity: 'daily', status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('blendet pausierte weekly-Habits auch an einem eingeplanten Wochentag aus', () => {
+    const paused = habit({ periodicity: 'weekly', weekdays: ['monday'], status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('blendet pausierte Habits ohne periodicity aus (sonst immer true)', () => {
+    const paused = habit({ status: 'paused' })
+    expect(isScheduledFor(paused, MONDAY)).toBe(false)
+  })
+
+  it('zeigt aktive Habits weiterhin nach den bestehenden Regeln an', () => {
+    const active = habit({ periodicity: 'daily', status: 'active' })
+    expect(isScheduledFor(active, MONDAY)).toBe(true)
+  })
+
+  it('behandelt Habits ohne status-Feld wie aktiv (alte Habits vor der Migration)', () => {
+    const noStatus = habit({ periodicity: 'daily' })
+    expect(isScheduledFor(noStatus, MONDAY)).toBe(true)
+  })
+})
+
+describe('isActive', () => {
+  it('ist false für pausierte Habits', () => {
+    expect(isActive(habit({ status: 'paused' }))).toBe(false)
+  })
+
+  it('ist true für aktive Habits', () => {
+    expect(isActive(habit({ status: 'active' }))).toBe(true)
+  })
+
+  it('ist true für Habits ohne status-Feld (alte Habits vor der Migration)', () => {
+    expect(isActive(habit())).toBe(true)
   })
 })

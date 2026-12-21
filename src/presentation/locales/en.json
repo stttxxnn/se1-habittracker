@@ -1,4 +1,7 @@
 {
+    "dailyProgress": {
+        "completed": "completed"
+    },
     "home": {
         "morningGreeting": "Good morning,",
         "afternoonGreeting": "Good afternoon,",
@@ -147,7 +150,10 @@
         "empty": "No habits to edit.",
         "edit": "Edit",
         "save": "Save changes",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "statusLabel": "Status",
+        "statusActive": "Active",
+        "statusPaused": "Paused"
     },
     "habitDelete": {
         "title": "Delete a Habit",
@@ -168,5 +174,10 @@
         "habits": "Habits",
         "correlations": "Correlations",
         "streakDays": "Days"
+    },
+    "offline": {
+        "offline": "You are offline. Check-offs are saved and sent later.",
+        "pendingSuffix": "waiting to sync.",
+        "syncing": "Back online, syncing check-offs..."
     }
 }

@@ -108,6 +108,16 @@ _Eine User Story gilt als fertig, wenn:_
 * [ ] Die Aufgabe im Team kurz überprüft wurde
 * [ ] Alles Wichtige dokumentiert oder erklärt wurde
 
+_Testregeln (ab Sprint 5, beschlossen im Meeting am 04.12.2026):_
+
+* [ ] `npm test` und `npm run build` laufen vor dem Pull Request lokal erfolgreich
+* [ ] Testcode wird im Review genauso geprüft wie Produktcode, auch wenn er mit KI erstellt wurde
+* [ ] Änderungen kommen nur per Pull Request auf `main`, nicht durch direkten Push
+
+_Ab Sprint 6:_
+
+* [ ] Die Pipeline (GitHub Actions) ist für den Pull Request erfolgreich durchgelaufen
+
 === Code & Versionierung
 
 [cols="1,2", options="header"]
@@ -127,6 +137,27 @@ _Eine User Story gilt als fertig, wenn:_
 | verständliche und kurze Commit-Nachrichten
 |===
 
+=== Flow, Feedback und Lernen (ab Sprint 6)
+
+_Ergänzt in Sprint 6. Jede Regel lässt sich im Repository überprüfen._
+
+[cols="1,3,2", options="header"]
+|===
+| Bereich | Regel | Woran man es sieht
+
+| Flow
+| Ein Pull Request behandelt genau eine Story oder Aufgabe und bekommt innerhalb von zwei Tagen ein Review.
+| Verknüpftes Issue im PR, Zeit zwischen Öffnen und erstem Review
+
+| Feedback
+| Ist die Pipeline auf `main` rot, wird das zuerst behoben. Bis dahin wird nichts anderes gemergt.
+| Pipeline-Läufe in GitHub Actions, Merge-Zeitpunkte
+
+| Lernen
+| Nach jeder Störung und jeder roten Pipeline auf `main` halten wir kurz fest, was passiert ist, warum und was wir ändern. Dabei geht es um die Ursache, nicht um Schuld.
+| Kommentar im zugehörigen Bug-Issue
+|===
+
 == Teamvereinbarungen
 
 _Diese Vereinbarungen haben wir gemeinsam getroffen:_
@@ -137,4 +168,4 @@ _Diese Vereinbarungen haben wir gemeinsam getroffen:_
 . Wir halten uns an Absprachen und geben Bescheid, wenn etwas nicht klappt.
 . Wir sorgen dafür, dass alle im Team eingebunden sind und mitkommen.
 
-_Nächste Überprüfung: nach Sprint 5 — Diese Charta wird bei Bedarf gemeinsam aktualisiert._
+_Nächste Überprüfung: nach Sprint 6 — Diese Charta wird bei Bedarf gemeinsam aktualisiert._

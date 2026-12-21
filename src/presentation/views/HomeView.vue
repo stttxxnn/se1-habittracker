@@ -4,7 +4,8 @@ import labels from '@/presentation/locales/en.json'
 import { useHabitStore } from '@/presentation/stores/habitStore'
 import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
-import { isScheduledFor } from '@/domain/rules/habitSchedule'
+import DailyProgress from '@/presentation/components/DailyProgress.vue'
+import { isScheduledFor, isActive } from '@/domain/rules/habitSchedule'
 import { toIsoDate } from '@/domain/rules/calendarDay'
 import { isDayComplete } from '@/domain/rules/dailyChecklist'
 
@@ -77,6 +78,20 @@ function selectDay(dayIndex: number) {
 // Die fachliche Regel liegt in der Domäne (isScheduledFor), die View ruft sie nur auf
 const todayHabits = computed(() =>
   habitStore.habits.filter(habit => isScheduledFor(habit, now.value))
+)
+
+// Anzahl der heute erledigten und eingeplanten Gewohnheiten
+const completedToday = computed(() =>
+  todayHabits.value.filter(habit =>
+    completedHabitIds.value.has(habit.id)
+  ).length
+)
+
+// Tagesfortschritt in Prozent
+const dailyProgressPercent = computed(() =>
+  habitStore.calculateDailyProgress(
+    todayHabits.value.map(habit => habit.id)
+  )
 )
 
 const visibleHabits = computed(() =>
@@ -189,7 +204,7 @@ function currentStreakOf(id: string): number { return habitStore.streaks[id]?.cu
 // Oben angezeigt wird die längste aktuelle Streak aller Habits
 const homeStats = computed<HomeStats>(() => ({
   streakDays: Math.max(0, ...Object.values(habitStore.streaks).map(s => s.current)),
-  habitsCount: habitStore.habits.length,
+  habitsCount: habitStore.habits.filter(isActive).length,
   vicesCount: 0
 }))
 const user = ref<User>({ id: 1, name: 'Laura M.' })
@@ -236,7 +251,7 @@ onMounted(async () => {
     await habitStore.loadCompletionsForToday(toIsoDate(now.value))
     //currently completedHabitsIds is not removed *yet*
     completedHabitIds.value = new Set(habitStore.habitsCompletionsToday.map(completion => completion.habit_id)
-)
+    )
   }
   if (Object.keys(habitStore.completedDatesByHabit).length === 0) {
     await habitStore.loadCompletionHistory()
@@ -283,7 +298,12 @@ onUnmounted(() => {
     </section>
 
     <section class="app-card">
-      <p class="date">{{ currentDate }}</p>
+      <div class="plan-header">
+        <p class="date">{{ currentDate }}</p>
+
+        <DailyProgress :completed="completedToday" :total="todayHabits.length" :title="`${dailyProgressPercent}%`" />
+      </div>
+
       <h2 class="app-section-title">{{ labels.home.todayPlan }}</h2>
 
       <div class="timeline-box">
@@ -432,6 +452,13 @@ onUnmounted(() => {
   display: block;
   margin-top: 6px;
   color: #555;
+}
+
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
 .date {
