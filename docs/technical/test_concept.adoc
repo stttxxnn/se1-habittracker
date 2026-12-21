@@ -312,6 +312,10 @@ npm run build
 
 Eine automatisierte CI-Pipeline für Typprüfung und Unit-Tests ist im Rahmen von Issue #99 vorgesehen. Bis zur Umsetzung werden die Tests und der Build lokal vor jedem Pull Request ausgeführt.
 
+* Die CI-Pipeline führt alle Tests aus, die in der `vite.config.ts` definiert sind. Derzeit handelt es sich dabei um Unit-Tests, die als `src/\**/\\__tests__/*.test.ts` definiert sind.
+* Die CI-Pipeline läuft bei jedem Pull Request auf `main` und führt Typprüfung, Unit-Tests und Build aus.
+* Die Abhängigkeiten werden mit `npm ci` installiert, um reproduzierbare Installationen sicherzustellen.
+
 === Definition of Done
 
 Die verbindlichen Testregeln und Kriterien für die Fertigstellung einer Aufgabe sind in der xref:../team/teamcharter.adoc[Teamcharta] unter „Definition of Done“ dokumentiert.

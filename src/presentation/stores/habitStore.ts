@@ -15,7 +15,8 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Completion state persists across navigation (store survives view unmount)
   const completedHabitIds = ref<Set<string>>(new Set())
-  const hiddenHabitIds = ref<Set<string>>(new Set())
+  // Tag, zu dem completedHabitIds gehört
+  const loadedDay = ref<string | null>(null)
 
   // Alle Tage, an denen ein Habit abgehakt wurde ('YYYY-MM-DD'), je Habit-ID
   const completedDatesByHabit = ref<Record<string, string[]>>({})
@@ -34,6 +35,14 @@ export const useHabitStore = defineStore('habit', () => {
   const injectedUseCases = inject(HABIT_USE_CASES)
   if (!injectedUseCases) throw new Error('HabitUseCases wurden nicht bereitgestellt')
   const useCases = injectedUseCases
+
+  // Berechnet den Tagesfortschritt der eingeplanten Gewohnheiten
+  function calculateDailyProgress(habitIds: string[]): number {
+    return useCases.calculateDailyProgress.execute(
+      habitIds,
+      Array.from(completedHabitIds.value)
+    )
+  }
 
   //
   async function loadHabit(id: string) {
@@ -77,7 +86,7 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Bestehendes Habit aktualisieren
   async function updateHabit(id: string, data: HabitData) {
-    isLoading.value = true 
+    isLoading.value = true
     error.value = null
     try {
       const updated = await useCases.updateHabit.execute(id, data)
@@ -105,19 +114,19 @@ export const useHabitStore = defineStore('habit', () => {
 
   //writting to db
   //TODO: merge complete and uncomplete, move toggleCompletion logic from habitStore to Service
-  async function toggleCompletion(habitId: string, date: string, status: boolean){
-    isLoading.value = true 
+  async function toggleCompletion(habitId: string, date: string, status: boolean) {
+    isLoading.value = true
     error.value = null
     var currentService;
-    if (status === true){
+    if (status === true) {
       currentService = useCases.completeHabit
-    } else if(status === false){
+    } else if (status === false) {
       currentService = useCases.uncompleteHabit
     } else {
       throw new Error("uncorrect status in toggleCompletion")
       return
     }
-    
+
     try {
       await currentService.execute(habitId, date)
       updateCompletedDates(habitId, date, status)
@@ -126,11 +135,11 @@ export const useHabitStore = defineStore('habit', () => {
     } finally {
       isLoading.value = false
     }
-    
+
   }
 
   //loading on app-start
-  async function loadCompletionsForToday(date: string){
+  async function loadCompletionsForToday(date: string) {
     isLoading.value = true
     error.value = null
     try {
@@ -157,6 +166,17 @@ export const useHabitStore = defineStore('habit', () => {
     }
   }
 
+  // Haken und Streaks gelten je Kalendertag, an einem neuen Tag wird neu geladen
+  async function loadDay(date: string) {
+    if (date === loadedDay.value) return
+    completedHabitIds.value = new Set()
+    await loadCompletionsForToday(date)
+    if (error.value) return
+    completedHabitIds.value = new Set(habitsCompletionsToday.value.map(c => c.habit_id))
+    await loadCompletionHistory()
+    if (!error.value) loadedDay.value = date
+  }
+
   // Hält die Historie nach dem Ab- oder Anhaken aktuell, ohne alles neu zu laden
   function updateCompletedDates(habitId: string, date: string, completed: boolean) {
     const dates = (completedDatesByHabit.value[habitId] ?? []).filter(d => d !== date)
@@ -172,11 +192,12 @@ export const useHabitStore = defineStore('habit', () => {
   return {
     habits, habitsCompletionsToday,
     isLoading, error, habitToEdit,
-    completedHabitIds, hiddenHabitIds,
+    completedHabitIds,
     completedDatesByHabit, streaks,
+    calculateDailyProgress,
     loadHabit, loadAllHabits, createHabit,
     updateHabit, deleteHabit,
-    toggleCompletion, loadCompletionsForToday, loadCompletionHistory,
+    toggleCompletion, loadCompletionsForToday, loadCompletionHistory, loadDay,
     setHabitToEdit, clearHabitToEdit, setHabits
   }
 })
