@@ -37,8 +37,6 @@
         "social": "Social"
     },
     "calendar": {
-        "title": "Calendar",
-        "createItem": "Create an Item",
         "day": "D",
         "week": "W",
         "month": "M",

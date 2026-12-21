@@ -44,20 +44,6 @@ export const useHabitStore = defineStore('habit', () => {
     )
   }
 
-  //
-  async function loadHabit(id: string) {
-    isLoading.value = true
-    error.value = null
-    try {
-      const habit = await useCases.getHabit.execute(id)
-      habits.value = [habit]
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Unbekannter Fehler'
-    } finally {
-      isLoading.value = false
-    }
-  }
-
   async function loadAllHabits() {
     isLoading.value = true
     error.value = null
@@ -187,7 +173,6 @@ export const useHabitStore = defineStore('habit', () => {
   // Setzt das Habit das bearbeitet werden soll (vor Navigation zu HabitEditView)
   function setHabitToEdit(habit: Habit) { habitToEdit.value = habit }
   function clearHabitToEdit() { habitToEdit.value = null }
-  function setHabits(newHabits: Habit[]) { habits.value = newHabits }
 
   return {
     habits, habitsCompletionsToday,
@@ -195,9 +180,9 @@ export const useHabitStore = defineStore('habit', () => {
     completedHabitIds,
     completedDatesByHabit, streaks,
     calculateDailyProgress,
-    loadHabit, loadAllHabits, createHabit,
+    loadAllHabits, createHabit,
     updateHabit, deleteHabit,
     toggleCompletion, loadCompletionsForToday, loadCompletionHistory, loadDay,
-    setHabitToEdit, clearHabitToEdit, setHabits
+    setHabitToEdit, clearHabitToEdit
   }
 })
