@@ -1,5 +1,5 @@
 = Testkonzept: HabitTracker
-Vorname Nachname <email@domain.org>; Vorname2 Nachname2 <email2@domain.org>; Vorname3 Nachname3 <email3@domain.org>
+Team C1
 {localdatetime}
 include::../_includes/default-attributes.inc.adoc[]
 // Platzhalter für weitere Dokumenten-Attribute
@@ -22,17 +22,17 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 
 * Betroffene Qualitätsanforderung: Zuverlässigkeit (Offline-Fähigkeit) laut Produktkonzept: „Zentrale Tracking-Funktionen sind auch ohne Internetverbindung uneingeschränkt und stabil nutzbar.“
 
-* Eintrittswahrscheinlichkeit: Hoch, da bei mobiler Nutzung Netzunterbrechungen auftreten können und im untersuchten Code keine dauerhafte Offline-Speicherung gefunden wurde. Zudem kann bei einem Verbindungsfehler eine irreführende Fehlermeldung angezeigt werden, die besagt, dass die Gewohnheit nicht gefunden wurde.
+* Eintrittswahrscheinlichkeit: Hoch, da bei mobiler Nutzung Netzunterbrechungen auftreten können. Vor der Umsetzung aus #132 gab es keine Offline-Speicherung, und bei einem Verbindungsfehler erschien die irreführende Meldung, die Gewohnheit sei nicht gefunden worden.
 
 * Auswirkung: Hoch, da erfasste Fortschrittsdaten verloren gehen können und der Nutzer die Ursache des Fehlers möglicherweise nicht erkennt.
 
 * Risikostufe: Hoch.
 
-* Testschwerpunkt: Erledigungen sollen auch ohne Internetverbindung erhalten bleiben und bei Netzwiederkehr synchronisiert werden. Falls die Offline-Speicherung noch nicht umgesetzt ist, muss ein Speicherfehler verständlich angezeigt werden. Diese Fehlerbehandlung ersetzt jedoch nicht die geforderte Offline-Fähigkeit. Nachweis im Sprint Review.
+* Testschwerpunkt: Erledigungen bleiben ohne Internetverbindung erhalten und werden bei Netzwiederkehr synchronisiert.
 
-* Teststufe: Manueller Systemtest (Browser offline schalten und Verhalten bei erneuter Internetverbindung überprüfen).
+* Teststufe: Unit-Tests der Warteschlange und manueller Systemtest (Browser offline schalten und Verhalten bei erneuter Internetverbindung überprüfen).
 
-* Entscheidung: Die vollständige Offline-Speicherung wird in Sprint 6 umgesetzt und anschließend getestet.
+* Stand: Das Offline-Abhaken ist mit #132 (Pull Request #138) umgesetzt. Der Nachtest ist bestanden und in #111 dokumentiert.
 
 
 ==== PR-02: Falsche Datumszuordnung von Erledigungen
@@ -133,7 +133,7 @@ Die Qualität des HabitTrackers wird durch eine risikobasierte Teststrategie sic
 === Abdeckung der Produktrisiken
 
 * PR-01 – Offline-Abhaken:
-Durch eine Codeprüfung wurde das Verhalten beim Abhaken einer Gewohnheit ohne Internetverbindung untersucht. Dabei besteht weiterhin das Risiko, dass Erledigungen nicht gespeichert werden. Das Team hat entschieden, die vollständige Offline-Speicherung umzusetzen. Nach der Umsetzung soll getestet werden, ob Erledigungen ohne Internetverbindung gespeichert und bei erneuter Internetverbindung synchronisiert werden.
+Offline gesetzte oder entfernte Haken werden im Browser zwischengespeichert und bei erneuter Verbindung synchronisiert (#132). Die Warteschlange ist durch Unit-Tests abgedeckt, der manuelle Nachtest in #111 ist bestanden.
 
 * PR-02 – Falsche Datumszuordnung:
 Die korrekte Zuordnung von Erledigungen zum jeweiligen Kalendertag wird durch Unit-Tests geprüft. Der manuelle Systemtest über Mitternacht wurde ebenfalls durchgeführt. Der Nachtest ist in Issue #112 dokumentiert und wurde mit Pull Request #119 übernommen.
@@ -164,7 +164,7 @@ Unit-Tests prüfen einzelne Klassen oder Funktionen isoliert voneinander.
 | Sicherstellung der korrekten Funktionsweise einzelner Komponenten in Isolation
 
 | Umfang
-| Fachliche Logik wie Titelvalidierung, Datumszuordnung, Wiederholungsregeln, Tagesfortschritt, Streaks und Heatmap.
+| Fachliche Logik wie Titelvalidierung, Datumszuordnung, Wiederholungsregeln, Tagesfortschritt, Streaks, Heatmap und die Offline-Warteschlange.
 
 | Werkzeug
 | Vitest.
@@ -176,7 +176,7 @@ Unit-Tests prüfen einzelne Klassen oder Funktionen isoliert voneinander.
 | Abdeckung der wichtigsten fachlichen Funktionen und priorisierten Produktrisiken.
 
 | Ausführung
-| Lokal mit `npm test` vor jedem Pull Request.
+| Lokal mit `npm test` vor jedem Pull Request und automatisch in der CI.
 |===
 
 
@@ -254,7 +254,7 @@ Es ist genauso wichtig zu dokumentieren, was bewusst NICHT getestet wird — und
 === Verbleibende Produktrisiken
 
 * PR-01 – Offline-Abhaken:
-Die vollständige Offline-Speicherung ist noch nicht umgesetzt. Dadurch können Erledigungen bei fehlender Internetverbindung weiterhin verloren gehen. Das Team hat entschieden, diese Funktion in Sprint 6 umzusetzen. Anschließend soll geprüft werden, ob Erledigungen ohne Internetverbindung gespeichert und bei erneuter Internetverbindung korrekt synchronisiert werden.
+Die Anwendung lässt sich ohne Verbindung nicht neu laden, weil es noch keinen Service Worker gibt (#135). Anlegen, Bearbeiten und Löschen funktionieren offline nicht. Ändern zwei Geräte denselben Haken, gilt die zuletzt synchronisierte Änderung (#31).
 
 * PR-04 – Habit Stacking:
 Habit Stacking mit Anker-Gewohnheiten ist noch nicht vollständig umgesetzt. Dadurch besteht weiterhin das Risiko, dass beim Löschen einer Anker-Gewohnheit ungültige Verbindungen entstehen. Die Funktion soll in Sprint 6 umgesetzt werden. Anschließend soll durch einen Integrationstest überprüft werden, ob die verbundenen Gewohnheiten erhalten bleiben und ungültige Verbindungen vermieden werden.
@@ -280,6 +280,10 @@ Habit Stacking mit Anker-Gewohnheiten ist noch nicht vollständig umgesetzt. Dad
 | Browser-Entwicklertools
 | Durchführung manueller Tests und Simulation einer fehlenden Internetverbindung.
 | Entwicklertools des Browsers
+
+| GitHub Actions
+| Typprüfung, Unit-Tests und Build bei jedem Pull Request.
+| https://docs.github.com/actions
 
 | GitHub Issues
 | Dokumentation von Testergebnissen und gefundenen Fehlern.
@@ -310,7 +314,7 @@ npm run build
 
 ==== CI-Pipeline
 
-Eine automatisierte CI-Pipeline für Typprüfung und Unit-Tests ist im Rahmen von Issue #99 vorgesehen. Bis zur Umsetzung werden die Tests und der Build lokal vor jedem Pull Request ausgeführt.
+Typprüfung, Unit-Tests und Build laufen mit GitHub Actions (`.github/workflows/tests.yaml`, Issue #99). Vor dem Pull Request werden Tests und Build zusätzlich lokal ausgeführt.
 
 * Die CI-Pipeline führt alle Tests aus, die in der `vite.config.ts` definiert sind. Derzeit handelt es sich dabei um Unit-Tests, die als `src/\**/\\__tests__/*.test.ts` definiert sind.
 * Die CI-Pipeline läuft bei jedem Pull Request auf `main` und führt Typprüfung, Unit-Tests und Build aus.
@@ -345,8 +349,8 @@ Die verbindlichen Testregeln und Kriterien für die Fertigstellung einer Aufgabe
 | Risiko | Geplante Maßnahme | Priorität
 
 | PR-01
-| Die vollständige Offline-Speicherung implementieren und testen. Erledigungen sollen auch ohne Internetverbindung gespeichert und bei erneuter Internetverbindung synchronisiert werden.
-| Hoch
+| Offline-Abhaken ist umgesetzt (#132). Offen ist das Neuladen ohne Verbindung (#135).
+| Niedrig
 
 | PR-04
 | Habit Stacking mit Anker-Gewohnheiten implementieren. Anschließend durch einen Integrationstest überprüfen, dass beim Löschen einer Anker-Gewohnheit keine ungültigen Verbindungen entstehen und die verbundenen Gewohnheiten erhalten bleiben.
@@ -354,7 +358,7 @@ Die verbindlichen Testregeln und Kriterien für die Fertigstellung einer Aufgabe
 
 |===
 
-Die vollständige Offline-Speicherung und Habit Stacking wurden vom Team als Aufgaben für Sprint 6 festgelegt.
+Habit Stacking wurde vom Team als Aufgabe für Sprint 6 festgelegt.
 
 Die manuellen Tests zu PR-02 und PR-06 wurden bereits durchgeführt. Die Wiederholungsregel zu PR-03 wurde mit Pull Request #126 umgesetzt und getestet.
 
