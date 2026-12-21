@@ -4,8 +4,6 @@ name: Tests
 on:
   pull_request:
     branches: [main]
-    paths:
-    - 'src/**'
 
 jobs:
   build:
@@ -17,9 +15,6 @@ jobs:
 
     permissions: #recommended by setup-node action
       contents: read
-
-    #env:
-    #  TZ: Europe/Berlin
 
     steps:
       - name: Checkout code
@@ -40,3 +35,6 @@ jobs:
       - name: Run tests
         run: npm test
         #As for now, we dont connect to db in tests. Later on, use mock or *if needed* setup secrets in github actions
+
+      - name: Build
+        run: npm run build

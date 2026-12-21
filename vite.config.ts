@@ -3,6 +3,9 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 
+// Tests rechnen mit deutscher Zeit. test.env wirkt dafür nicht, die Variable muss vor dem Start gesetzt sein.
+process.env.TZ = 'Europe/Berlin'
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -13,6 +16,5 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/__tests__/**/*.test.ts'],
-    //env: { TZ: 'Europe/Berlin' },
   },
 })
