@@ -1,6 +1,6 @@
 import { HabitCompletion } from '@/domain/models/HabitCompletion'
 import { HabitRepositoryPort, HabitData, HabitCompletionData } from '../../domain/Ports/Out/HabitRepositoryPort'
-import type { Habit, Periodicity, Weekday } from '../../domain/models/Habit'
+import type { Habit, Periodicity, Weekday, HabitStatus } from '../../domain/models/Habit'
 import { supabase } from '../supabase/supabaseClient'
 
 // Repräsentiert eine Zeile aus der habits-Tabelle in Supabase
@@ -8,6 +8,7 @@ type HabitRow = {
   id: string
   title: string
   created_at: string
+  status?: string | null
   periodicity?: string | null
   weekdays?: string[] | null
   scheduled_time?: string | null
@@ -28,7 +29,7 @@ type CompletionRow = {
 
 // Alle Spalten die gelesen werden — einmal definiert, überall genutzt
 const SELECT_COLS =
-  'id, title, created_at, periodicity, weekdays, scheduled_time, duration_minutes, color, icon, reason'
+  'id, title, created_at, status, periodicity, weekdays, scheduled_time, duration_minutes, color, icon, reason'
 
 const SELECT_COLS_COMPLETIONS =
   'id, habit_id, user_id, created_at, completed_date, is_completed'
@@ -41,6 +42,7 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
       id: row.id,
       title: row.title,
       createdAt: new Date(row.created_at),
+      status: (row.status as HabitStatus) ?? 'active',
       periodicity: (row.periodicity as Periodicity) ?? null,
       weekdays: (row.weekdays as Weekday[]) ?? undefined,
       scheduledTime: row.scheduled_time ?? undefined,
@@ -83,6 +85,7 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
       .from('habits')
       .insert({
         title: habitData.title,
+        status: habitData.status ?? 'active',
         periodicity: habitData.periodicity ?? null,
         weekdays: habitData.weekdays ?? null,
         scheduled_time: habitData.scheduledTime ?? null,
@@ -106,6 +109,7 @@ export class SupabaseHabitAdapter implements HabitRepositoryPort {
       .from('habits')
       .update({
         title: habitData.title,
+        status: habitData.status ?? 'active',
         periodicity: habitData.periodicity ?? null,
         weekdays: habitData.weekdays ?? null,
         scheduled_time: habitData.scheduledTime ?? null,
