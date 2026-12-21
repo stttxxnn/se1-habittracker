@@ -1,9 +1,10 @@
 import { HabitCompletion } from '@/domain/models/HabitCompletion'
-import { Habit } from '../../models/Habit'
+import { Habit, HabitStatus } from '../../models/Habit'
 
 // Daten die beim Erstellen oder Bearbeiten eines Habits übergeben werden können
 export type HabitData = {
   title: string
+  status?: HabitStatus
   periodicity?: string
   weekdays?: string[]
   scheduledTime?: string
