@@ -50,8 +50,9 @@ export class OfflineAwareHabitRepository implements HabitRepositoryPort {
     return () => this.listeners.delete(listener)
   }
 
-  // Schickt offene Haken der Reihe nach ab. Bricht beim ersten Fehler ab und
-  // behält den Rest, damit nichts verloren geht. Läuft nie doppelt gleichzeitig.
+  // Schickt offene Haken der Reihe nach ab. Ohne Verbindung bricht es ab und behält den Rest.
+  // Lehnt der Server einen Eintrag ab, bleibt er liegen und die übrigen werden trotzdem gesendet.
+  // Läuft nie doppelt gleichzeitig.
   flush(): Promise<void> {
     if (!this.flushing) {
       this.flushing = this.doFlush().finally(() => { this.flushing = null })
@@ -60,17 +61,20 @@ export class OfflineAwareHabitRepository implements HabitRepositoryPort {
   }
 
   private async doFlush(): Promise<void> {
-    for (const entry of this.readQueue()) {
-      if (!this.isOnline()) return
+    const rejected = new Set<string>()
+    let entry: PendingCompletion | undefined
+    // Nach jedem Senden neu lesen: Währenddessen kann ein Haken dazugekommen oder geändert worden sein
+    while (this.isOnline() && (entry = this.readQueue().find(e => !rejected.has(JSON.stringify(e))))) {
+      const sent = JSON.stringify(entry)
       try {
         if (entry.completed) await this.inner.completeForDay(entry.habitId, entry.date)
         else await this.inner.uncompleteForDay(entry.habitId, entry.date)
-      } catch {
-        return
+      } catch (err) {
+        if (isNetworkError(err)) return
+        rejected.add(sent)
+        continue
       }
-      // Neu lesen: Während des Sendens kann ein weiterer Haken dazugekommen sein
-      const rest = this.readQueue().filter(e => !(e.habitId === entry.habitId && e.date === entry.date && e.completed === entry.completed))
-      this.writeQueue(rest)
+      this.writeQueue(this.readQueue().filter(e => JSON.stringify(e) !== sent))
     }
   }
 

@@ -128,6 +128,33 @@ describe('OfflineAwareHabitRepository', () => {
     expect(repo.pendingCount).toBe(0)
   })
 
+  it('sendet die übrigen Haken weiter, wenn ein Eintrag dauerhaft scheitert', async () => {
+    online = false
+    await repo.completeForDay('geloescht', DAY)
+    await repo.completeForDay('h2', DAY)
+    server.repo.completeForDay.mockRejectedValueOnce(new Error('violates foreign key constraint'))
+    online = true
+    await repo.flush()
+    expect(server.done.has(`h2|${DAY}`)).toBe(true)
+    expect(repo.pendingCount).toBe(1)
+  })
+
+  it('sendet auch eine Änderung, die während des Nachsendens dazukommt', async () => {
+    online = false
+    await repo.completeForDay('h1', DAY)
+    let secondAction: Promise<void> = Promise.resolve()
+    server.repo.completeForDay.mockImplementationOnce(async (h: string, d: string) => {
+      await Promise.resolve()
+      secondAction = repo.uncompleteForDay(h, d)
+      server.done.add(`${h}|${d}`)
+    })
+    online = true
+    await repo.flush()
+    await secondAction
+    expect(server.done.has(`h1|${DAY}`)).toBe(false)
+    expect(repo.pendingCount).toBe(0)
+  })
+
   it('meldet Änderungen an der Anzahl offener Haken', async () => {
     const counts: number[] = []
     repo.onPendingChange(n => counts.push(n))
