@@ -65,7 +65,7 @@ Stand der Einträge: nach dem Merge von `habit_completions` (PR #95).
   war in einer Vue-Computed-Property verankert. Fachlogik in der
   Präsentationsschicht: nicht isoliert testbar, würde beim
   Streak-Algorithmus dupliziert.
-| *In Bearbeitung* — Issue #92.
+| *Erledigt* — PR #97 (Issue #92).
   Umsetzung als Domänenfunktion `isScheduledFor` in
   `src/domain/rules/habitSchedule.ts`, die View ruft sie nur noch auf.
   Hinweis zur Nachvollziehbarkeit: PR #96 ist als _merged_ markiert, wurde
@@ -121,8 +121,8 @@ Stand der Einträge: nach dem Merge von `habit_completions` (PR #95).
   ausführt. Fehlschläge fallen nur auf, wenn jemand lokal testet.
   Konkret aufgetreten: PR #96 bringt eine Testdatei mit, ohne Vitest selbst
   zu konfigurieren — ausführbar erst nach dem Merge von PR #94.
-| *Offen.* Behandlung: GitHub-Actions-Workflow für Typprüfung und Tests
-  bei jedem Pull Request auf `main`.
+| *Erledigt* — PR #124 (Issue #99). GitHub-Actions-Workflow für Typprüfung,
+  Unit-Tests und Build bei jedem Pull Request auf `main`.
 
 |===
 
@@ -151,11 +151,11 @@ klaren Anlass:
 * TD-S4-01 (Partial Update): erst wenn das Habit-Formular alle Felder abdeckt
 * TD-S4-02 (Composition Root): erledigt, Sprint 4, PR #91
 * TD-S4-03 (Test-Umgebung): Domänentests erledigt mit PR #94, Komponententests offen
-* TD-S4-04 (Fachregel in der View): in Bearbeitung, erreicht `main` über PR #97
+* TD-S4-04 (Fachregel in der View): erledigt, PR #97
 * TD-S4-05 (fehlende Migration): vor der nächsten Schemaänderung nachziehen
 * TD-S4-06 (Port mit zwei Aggregaten): bei Streak- und Dashboard-Abfragen neu bewerten
 * TD-S4-07 (Platzhalter im Datentyp): beim nächsten Anfassen der Completion-Logik
-* TD-S4-08 (keine CI): sobald die ersten Tests auf `main` liegen
+* TD-S4-08 (keine CI): erledigt, PR #124
 
 Schulden, die keinen aktiven Bug verursachen und keinen Sprint-Blocker
 darstellen, werden dokumentiert und bewusst zurückgestellt.
