@@ -317,7 +317,7 @@ npm run build
 Typprüfung, Unit-Tests und Build laufen mit GitHub Actions (`.github/workflows/tests.yaml`, Issue #99). Vor dem Pull Request werden Tests und Build zusätzlich lokal ausgeführt.
 
 * Die CI-Pipeline führt alle Tests aus, die in der `vite.config.ts` definiert sind. Derzeit handelt es sich dabei um Unit-Tests, die als `src/\**/\\__tests__/*.test.ts` definiert sind.
-* Die CI-Pipeline läuft bei jedem Pull Request auf `main` und führt Typprüfung, Unit-Tests und Build aus.
+* Die CI-Pipeline läuft bei jedem Pull Request auf `main` und führt Typprüfung, Lint, Unit-Tests und Build aus.
 * Die Abhängigkeiten werden mit `npm ci` installiert, um reproduzierbare Installationen sicherzustellen.
 
 === Definition of Done
