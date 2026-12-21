@@ -23,7 +23,7 @@ const run: Habit = {
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = vi.fn()
   HTMLDialogElement.prototype.close = vi.fn()
-  window.scrollTo = vi.fn()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 function setup(habits: Habit[] = []) {
