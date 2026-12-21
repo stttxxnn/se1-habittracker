@@ -13,6 +13,7 @@ export const useHabitStore = defineStore('habit', () => {
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
   const habitToEdit = ref<Habit | null>(null)
+  const saveFailed = ref(false)
 
   // Completion state persists across navigation (store survives view unmount)
   const completedHabitIds = ref<Set<string>>(new Set())
@@ -114,30 +115,29 @@ export const useHabitStore = defineStore('habit', () => {
     }
   }
 
-  //writting to db
-  //TODO: merge complete and uncomplete, move toggleCompletion logic from habitStore to Service
-  async function toggleCompletion(habitId: string, date: string, status: boolean) {
-    isLoading.value = true
-    error.value = null
-    let currentService;
-    if (status === true) {
-      currentService = useCases.completeHabit
-    } else if (status === false) {
-      currentService = useCases.uncompleteHabit
-    } else {
-      throw new Error("uncorrect status in toggleCompletion")
-      return
-    }
-
+  // Speichern läuft ohne Ladezustand, damit die Liste sichtbar bleibt.
+  // Scheitert es, wird der Haken zurückgenommen.
+  async function toggleCompletion(habitId: string, date: string, status: boolean): Promise<boolean> {
+    const wasDone = completedHabitIds.value.has(habitId)
+    setCompleted(habitId, status)
+    saveFailed.value = false
     try {
-      await currentService.execute(habitId, date)
+      const service = status ? useCases.completeHabit : useCases.uncompleteHabit
+      await service.execute(habitId, date)
       updateCompletedDates(habitId, date, status)
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Fehler beim Bearbeiten'
-    } finally {
-      isLoading.value = false
+      return true
+    } catch {
+      setCompleted(habitId, wasDone)
+      saveFailed.value = true
+      return false
     }
+  }
 
+  function setCompleted(habitId: string, completed: boolean) {
+    const updated = new Set(completedHabitIds.value)
+    if (completed) updated.add(habitId)
+    else updated.delete(habitId)
+    completedHabitIds.value = updated
   }
 
   //loading on app-start
@@ -181,6 +181,7 @@ export const useHabitStore = defineStore('habit', () => {
     if (date !== shownDay) {
       completedHabitIds.value = new Set()
       shownDay = date
+      saveFailed.value = false
     }
 
     // Ein Tageswechsel lädt im Hintergrund: Ohne Verbindung bleibt die Liste bedienbar,
@@ -218,7 +219,7 @@ export const useHabitStore = defineStore('habit', () => {
 
   return {
     habits, habitsCompletionsToday,
-    isLoading, error, habitToEdit,
+    isLoading, error, saveFailed, habitToEdit,
     completedHabitIds,
     completedDatesByHabit, streaks,
     calculateDailyProgress,

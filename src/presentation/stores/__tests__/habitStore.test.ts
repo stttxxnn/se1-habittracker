@@ -15,6 +15,8 @@ function setup() {
   const repo = {
     getCompletionsForDay: vi.fn(async (d: string) => done[d].map(h => completion(h, d))),
     getAllCompletions: vi.fn(async () => [completion('h1', MONDAY)]),
+    completeForDay: vi.fn(async () => {}),
+    uncompleteForDay: vi.fn(async () => {}),
   }
 
   const app = createApp({})
@@ -107,5 +109,33 @@ describe('habitStore.loadDay', () => {
     repo.getAllCompletions.mockRejectedValueOnce(new Error('JWT expired'))
     await store.loadDay(TUESDAY)
     expect(store.error).toBe('JWT expired')
+  })
+})
+
+describe('habitStore.toggleCompletion', () => {
+  it('zeigt beim Speichern keinen Ladezustand', async () => {
+    const { store, repo } = setup()
+    repo.completeForDay.mockImplementationOnce(() => new Promise(() => {}))
+    void store.toggleCompletion('h2', MONDAY, true)
+    expect(store.isLoading).toBe(false)
+    expect(store.completedHabitIds.has('h2')).toBe(true)
+  })
+
+  it('nimmt den Haken zurück, wenn das Speichern scheitert', async () => {
+    const { store, repo } = setup()
+    repo.completeForDay.mockRejectedValueOnce(new Error('permission denied'))
+    const saved = await store.toggleCompletion('h2', MONDAY, true)
+    expect(saved).toBe(false)
+    expect(store.completedHabitIds.has('h2')).toBe(false)
+    expect(store.saveFailed).toBe(true)
+    expect(store.error).toBeNull()
+  })
+
+  it('setzt den Haken wieder, wenn das Entfernen scheitert', async () => {
+    const { store, repo } = setup()
+    await store.loadDay(MONDAY)
+    repo.uncompleteForDay.mockRejectedValueOnce(new Error('permission denied'))
+    await store.toggleCompletion('h1', MONDAY, false)
+    expect(store.completedHabitIds.has('h1')).toBe(true)
   })
 })

@@ -137,25 +137,18 @@ function cancelUndo() {
   undoCandidateId.value = null
 }
 
-// TODO:
-// move logik into toggleCompletion
 async function completeHabit(id: string) {
   // Lokaler Kalendertag; toISOString() wäre UTC und kurz nach Mitternacht der Vortag
   const today = toIsoDate(new Date())
   const streakBefore = currentStreakOf(id)
-  completedHabitIds.value = new Set(completedHabitIds.value).add(id)
-  await habitStore.toggleCompletion(id, today, true)
+  const saved = await habitStore.toggleCompletion(id, today, true)
   // Toast nur, wenn das Speichern geklappt hat und die Streak wirklich gewachsen ist
-  if (!habitStore.error && currentStreakOf(id) > streakBefore) showStreakToast(currentStreakOf(id))
+  if (saved && currentStreakOf(id) > streakBefore) showStreakToast(currentStreakOf(id))
 }
 
 function uncompleteHabit(id: string) {
-  const today = toIsoDate(new Date())
-  const updated = new Set(completedHabitIds.value)
-  updated.delete(id)
-  completedHabitIds.value = updated
   streakToast.value = null
-  habitStore.toggleCompletion(id, today, false)
+  void habitStore.toggleCompletion(id, toIsoDate(new Date()), false)
 }
 
 // ─── Feedback: Streak-Toast und „alles erledigt“ ──────────────────────────
@@ -290,6 +283,8 @@ onUnmounted(() => {
             :title="block.label"></div>
         </div>
       </div>
+
+      <p v-if="habitStore.saveFailed" class="habit-error" role="alert">{{ labels.home.saveFailed }}</p>
 
       <p v-if="habitStore.isLoading" class="habit-status">Loading habits...</p>
       <p v-else-if="habitStore.error" class="habit-error">{{ habitStore.error }}</p>
