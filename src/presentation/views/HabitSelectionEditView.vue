@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { habit_edit_route, router } from '../router';
+import { habit_edit_route } from '../router';
 import { useHabitStore } from '../stores/habitStore';
 import labels from '@/presentation/locales/en.json'
 

@@ -11,7 +11,6 @@ import { toIsoDate } from '@/domain/rules/calendarDay'
 import { isDayComplete } from '@/domain/rules/dailyChecklist'
 
 defineProps<{ currentView: string }>()
-const emit = defineEmits<{ changeView: [view: string] }>()
 
 type WeekDay = { id: number; label: string; dayIndex: number }
 type User = { id: number; name: string }
