@@ -263,7 +263,7 @@ onUnmounted(() => {
             <span v-if="currentStreakOf(habit.id) > 0" class="habit-streak"
               :title="`${currentStreakOf(habit.id)} ${labels.home.streak}`">🔥 {{ currentStreakOf(habit.id) }}</span>
           </span>
-          <button class="habit-action-btn" type="button" @click="handleEdit(habit)" title="Bearbeiten">✎</button>
+          <button class="habit-action-btn" type="button" @click="habit_edit_route(habit.id);" title="Bearbeiten">✎</button>
           <button class="habit-action-btn" type="button" @click="habitStore.deleteHabit(habit.id)"
             title="Löschen">×</button>
           <input type="checkbox" class="habit-checkbox" :checked="isHabitDone(habit.id)" :aria-label="habit.title"
