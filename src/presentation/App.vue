@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
+import OfflineBanner from '@/presentation/components/OfflineBanner.vue'
 
 const currentView = ref('home')
 
@@ -19,6 +20,8 @@ async function changeView(view: string) {
 
 
 <template>
+  <OfflineBanner />
+
   <!--here all paths will be resolved-->
   <RouterView />
   

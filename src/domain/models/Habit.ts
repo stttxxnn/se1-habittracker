@@ -11,10 +11,16 @@ export type Weekday =
   | 'saturday'
   | 'sunday'
 
+// Erlaubte Status-Werte für ein Habit
+export type HabitStatus = 'active' | 'paused'
+
 export interface Habit {
   id: string
   title: string
   createdAt: Date
+
+  // Status
+  status?: HabitStatus       // Default 'active'
 
   // Wiederholung
   periodicity?: Periodicity

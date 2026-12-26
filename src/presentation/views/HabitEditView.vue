@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import labels from '@/presentation/locales/en.json'
 import { useHabitStore } from '@/presentation/stores/habitStore'
-import type { Habit } from '@/domain/models/Habit'
+import type { Habit, HabitStatus } from '@/domain/models/Habit'
 import { habit_selection_edit_route, router } from '../router'
 import { useRoute } from 'vue-router'
 
@@ -53,6 +53,7 @@ const selectedHabit = computed(() => habitStore.habitToEdit)
 //const isEditingForm = ref(Boolean(habitStore.habitToEdit))
 
 const editTitle = ref(habitStore.habitToEdit?.title ?? '')
+const selectedStatus = ref<HabitStatus>('active')
 const selectedPeriodicity = ref('')
 const selectedWeekdays = ref<string[]>([])
 const selectedTime = ref('')
@@ -138,6 +139,7 @@ function fillFormFromHabit(habit: Habit) {
   editTitle.value = habit.title
 
   // Gespeicherte Werte vorausfüllen — falls noch nicht vorhanden: leerer Default
+  selectedStatus.value = habit.status ?? 'active'
   selectedIcon.value = (habit.icon as HabitIcon) ?? ''
   selectedColor.value = habit.color ?? ''
   selectedPeriodicity.value = habit.periodicity ?? ''
@@ -158,6 +160,7 @@ async function handleUpdate() {
 
   await habitStore.updateHabit(selectedHabit.value.id, {
     title: editTitle.value.trim(),
+    status: selectedStatus.value,
     periodicity: selectedPeriodicity.value || undefined,
     weekdays: selectedPeriodicity.value === 'weekly' && selectedWeekdays.value.length
       ? selectedWeekdays.value
@@ -258,6 +261,20 @@ async function handleUpdate() {
               </button>
             </label>
           </div>
+
+          <label class="app-label">
+            {{ labels.habitEdit.statusLabel }}
+
+            <select v-model="selectedStatus" class="app-select">
+              <option value="active">
+                {{ labels.habitEdit.statusActive }}
+              </option>
+
+              <option value="paused">
+                {{ labels.habitEdit.statusPaused }}
+              </option>
+            </select>
+          </label>
 
           <label class="app-label">
             {{ labels.habitCreate.periodicityLabel }}
