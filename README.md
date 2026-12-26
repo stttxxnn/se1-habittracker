@@ -1,4 +1,30 @@
-# Vorlage Projektstruktur & Dokumente
+# HabitTracker (C1)
+Web App die hilft die Gewöhnheiten aufzubauen und langfristig beibehalten.
+Gebaut mit Vite, Vue und Typescript, mit Verbindung zum Supabase-DB
+
+## Einrichtung
+
+> [!NOTE]
+> von Zeit zu Zeit mit [deployment.adoc](docs/technical/deployment.adoc) vergleichen
+
+Man braucht Node.js (v26.13.1+) für Installation und Benutzung.
+
+Zum ersten Mal:
+1. Repository klonen \
+`git clone [Repository-URL]` \
+`cd [projektname]`
+
+2. Umgebungsvariablen konfigurieren für Supabase Verbindung \
+.env mit einem Editor öffnen und ggf. anpassen
+
+3. Die weitere Abhängigkeiten herunterladen \
+`npm install`
+
+Weiterhin Starten man den Applikation mit. In Konsole wird die Adresse gezeigt.
+`npm run dev`
+
+
+## Vorlage Projektstruktur & Dokumente
 
 Das Repository enthält die Vorlage einer Projektstruktur und Template-Dokumente
 im AsciiDoc-Format. Dies wird für die Bearbeitung der Projektdokumentation in
@@ -7,9 +33,6 @@ Software Engineering I und II benötigt. Im Detail sind das:
 - Projektstruktur für Code und Dokumente
 - Templates der benötigten Dokumente (AsciiDoc-Format)
 - Vorlage für die Abgabe in SE I (AsciiDoc-Format)
-
-> [!NOTE]
-> Dieses Repository enthält keinen Code.
 
 **Inhaltsverzeichnis**
 
