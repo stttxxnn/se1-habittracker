@@ -245,6 +245,23 @@ npm run lint:fix    # behebt automatisch behebbare Meldungen
 
 Die Pipeline führt `npm run lint` bei jedem Pull Request auf `main` und nach jedem Merge aus.
 
+=== Sicherheitsprüfungen
+
+Der Workflow `.github/workflows/security.yaml` läuft bei jedem Pull Request auf `main` und nach jedem Merge. Er hat zwei Jobs:
+
+* `secrets`: `gitleaks` prüft die neuen Commits (nicht die ganze Historie) auf eingecheckte Zugangsdaten. Funde erscheinen geschwärzt (`--redact`), weil das Repository öffentlich ist.
+* `audit`: `npm audit --omit=dev --audit-level=high` bricht ab, wenn ein Paket, das in der App landet, eine hohe oder kritische Meldung hat. Meldungen in Entwicklungspaketen betreffen nur den lokalen Entwicklungsserver und werden über eigene Issues bearbeitet (siehe #176).
+
+Lokal prüfen:
+
+[source,bash]
+----
+gitleaks git --redact --log-opts="origin/main..HEAD" .
+npm audit --omit=dev --audit-level=high
+----
+
+`.github/dependabot.yml` legt wöchentlich PRs für npm und GitHub Actions an. Minor- und Patch-Updates sind gebündelt, Major-Versionen werden bewusst nicht automatisch vorgeschlagen. Security Updates von Dependabot sind eine Einstellung im Repository (Settings, Code security) und brauchen Admin-Rechte.
+
 === Pipeline-Konfiguration
 
 Die vollständige Pipeline-Konfiguration befindet sich in:
