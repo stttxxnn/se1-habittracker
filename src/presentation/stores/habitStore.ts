@@ -5,6 +5,7 @@ import { HabitCompletion } from '@/domain/models/HabitCompletion'
 import type { HabitData } from '@/domain/Ports/Out/HabitRepositoryPort'
 import { HABIT_USE_CASES } from '@/compositionRoot'
 import { calculateStreak, type StreakResult } from '@/domain/rules/streak'
+import { isNetworkError } from '@/domain/rules/networkError'
 
 export const useHabitStore = defineStore('habit', () => {
   const habits = ref<Habit[]>([])
@@ -15,7 +16,8 @@ export const useHabitStore = defineStore('habit', () => {
 
   // Completion state persists across navigation (store survives view unmount)
   const completedHabitIds = ref<Set<string>>(new Set())
-  // Tag, zu dem completedHabitIds gehört
+  // Tag, zu dem completedHabitIds gehört, und letzter Tag, der vollständig geladen wurde
+  let shownDay: string | null = null
   const loadedDay = ref<string | null>(null)
 
   // Alle Tage, an denen ein Habit abgehakt wurde ('YYYY-MM-DD'), je Habit-ID
@@ -151,8 +153,10 @@ export const useHabitStore = defineStore('habit', () => {
     }
   }
 
-  // Lädt alle Haken aller Habits, damit die Streaks berechnet werden können
-  async function loadCompletionHistory() {
+  // Lädt alle Haken aller Habits, damit die Streaks berechnet werden können.
+  // Mit quietWhenOffline bleibt ein Verbindungsfehler ohne Meldung (Hintergrundladen beim Tageswechsel),
+  // jeder andere Fehler wird angezeigt. Gibt zurück, ob das Laden geklappt hat.
+  async function loadCompletionHistory(quietWhenOffline = false): Promise<boolean> {
     error.value = null
     try {
       const completions = await useCases.getAllCompletions.execute()
@@ -161,20 +165,43 @@ export const useHabitStore = defineStore('habit', () => {
         (byHabit[c.habit_id] ??= []).push(c.completed_date)
       }
       completedDatesByHabit.value = byHabit
+      return true
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
+      if (!(quietWhenOffline && isNetworkError(err))) {
+        error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
+      }
+      return false
     }
   }
 
   // Haken und Streaks gelten je Kalendertag, an einem neuen Tag wird neu geladen
   async function loadDay(date: string) {
     if (date === loadedDay.value) return
-    completedHabitIds.value = new Set()
-    await loadCompletionsForToday(date)
-    if (error.value) return
+    // Nur beim Datumswechsel leeren: Ein erneuter Versuch darf offline gesetzte Haken nicht entfernen
+    if (date !== shownDay) {
+      completedHabitIds.value = new Set()
+      shownDay = date
+    }
+
+    // Ein Tageswechsel lädt im Hintergrund: Ohne Verbindung bleibt die Liste bedienbar,
+    // beim nächsten Takt wird es erneut versucht
+    const isDayChange = loadedDay.value !== null
+    if (isDayChange) {
+      try {
+        habitsCompletionsToday.value = await useCases.getCompletionsForDay.execute(date)
+      } catch (err) {
+        // Nur ein Verbindungsfehler bleibt still, alles andere (z. B. abgelehnter Key) wird angezeigt
+        if (!isNetworkError(err)) error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
+        return
+      }
+    } else {
+      await loadCompletionsForToday(date)
+      if (error.value) return
+    }
     completedHabitIds.value = new Set(habitsCompletionsToday.value.map(c => c.habit_id))
-    await loadCompletionHistory()
-    if (!error.value) loadedDay.value = date
+
+    // Erst wenn alles geladen ist, gilt der Tag als geladen, sonst versucht der nächste Takt es erneut
+    if (await loadCompletionHistory(isDayChange)) loadedDay.value = date
   }
 
   // Hält die Historie nach dem Ab- oder Anhaken aktuell, ohne alles neu zu laden
