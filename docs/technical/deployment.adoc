@@ -243,7 +243,7 @@ npm run lint        # prüft das Projekt, Exit-Code ungleich 0 bei Fehlern
 npm run lint:fix    # behebt automatisch behebbare Meldungen
 ----
 
-Die Pipeline führt `npm run lint` bei jedem Pull Request auf `main` aus.
+Die Pipeline führt `npm run lint` bei jedem Pull Request auf `main` und nach jedem Merge aus.
 
 === Pipeline-Konfiguration
 
