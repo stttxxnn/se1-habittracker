@@ -1,6 +1,7 @@
 import type { Habit } from '@/domain/models/Habit'
 import type { HabitCompletion } from '@/domain/models/HabitCompletion'
 import type { HabitData, HabitRepositoryPort } from '@/domain/Ports/Out/HabitRepositoryPort'
+import { isNetworkError } from '@/domain/rules/networkError'
 import { applyPending, enqueue, parseQueue, type PendingCompletion } from '@/infrastructure/offline/completionQueue'
 
 // Minimaler Speicher, den localStorage erfüllt; in Tests reicht ein einfaches Objekt
@@ -10,12 +11,6 @@ export interface KeyValueStore {
 }
 
 export const OFFLINE_QUEUE_KEY = 'habittracker.pendingCompletions'
-
-// Typische Meldungen, wenn der Browser den Server nicht erreicht (Chrome/Edge, Firefox, Safari)
-function isNetworkError(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : String(err)
-  return /failed to fetch|networkerror|network request failed|load failed/i.test(message)
-}
 
 // Hängt sich vor einen anderen Adapter (Decorator).
 // Haken, die ohne Verbindung gesetzt oder entfernt werden, landen in einer Warteschlange

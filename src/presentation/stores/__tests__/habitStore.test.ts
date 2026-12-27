@@ -82,4 +82,30 @@ describe('habitStore.loadDay', () => {
     await store.loadDay(TUESDAY)
     expect(repo.getCompletionsForDay).toHaveBeenCalledTimes(3)
   })
+
+  it('zeigt beim Tageswechsel einen Fehler, der keine Verbindungsstörung ist', async () => {
+    const { store, repo } = setup()
+    await store.loadDay(MONDAY)
+    repo.getCompletionsForDay.mockRejectedValueOnce(new Error('Invalid API key'))
+    await store.loadDay(TUESDAY)
+    expect(store.error).toBe('Invalid API key')
+  })
+
+  it('bleibt still, wenn beim Tageswechsel nur die Streaks wegen fehlender Verbindung nicht laden', async () => {
+    const { store, repo } = setup()
+    await store.loadDay(MONDAY)
+    repo.getAllCompletions.mockRejectedValueOnce(new Error('Failed to fetch'))
+    await store.loadDay(TUESDAY)
+    expect(store.error).toBeNull()
+    await store.loadDay(TUESDAY)
+    expect(repo.getAllCompletions).toHaveBeenCalledTimes(3)
+  })
+
+  it('zeigt beim Tageswechsel einen Fehler der Streaks, der keine Verbindungsstörung ist', async () => {
+    const { store, repo } = setup()
+    await store.loadDay(MONDAY)
+    repo.getAllCompletions.mockRejectedValueOnce(new Error('JWT expired'))
+    await store.loadDay(TUESDAY)
+    expect(store.error).toBe('JWT expired')
+  })
 })

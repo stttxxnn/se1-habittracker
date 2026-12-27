@@ -5,6 +5,7 @@ import { HabitCompletion } from '@/domain/models/HabitCompletion'
 import type { HabitData } from '@/domain/Ports/Out/HabitRepositoryPort'
 import { HABIT_USE_CASES } from '@/compositionRoot'
 import { calculateStreak, type StreakResult } from '@/domain/rules/streak'
+import { isNetworkError } from '@/domain/rules/networkError'
 
 export const useHabitStore = defineStore('habit', () => {
   const habits = ref<Habit[]>([])
@@ -152,8 +153,10 @@ export const useHabitStore = defineStore('habit', () => {
     }
   }
 
-  // Lädt alle Haken aller Habits, damit die Streaks berechnet werden können
-  async function loadCompletionHistory() {
+  // Lädt alle Haken aller Habits, damit die Streaks berechnet werden können.
+  // Mit quietWhenOffline bleibt ein Verbindungsfehler ohne Meldung (Hintergrundladen beim Tageswechsel),
+  // jeder andere Fehler wird angezeigt. Gibt zurück, ob das Laden geklappt hat.
+  async function loadCompletionHistory(quietWhenOffline = false): Promise<boolean> {
     error.value = null
     try {
       const completions = await useCases.getAllCompletions.execute()
@@ -162,8 +165,12 @@ export const useHabitStore = defineStore('habit', () => {
         (byHabit[c.habit_id] ??= []).push(c.completed_date)
       }
       completedDatesByHabit.value = byHabit
+      return true
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
+      if (!(quietWhenOffline && isNetworkError(err))) {
+        error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
+      }
+      return false
     }
   }
 
@@ -182,7 +189,9 @@ export const useHabitStore = defineStore('habit', () => {
     if (isDayChange) {
       try {
         habitsCompletionsToday.value = await useCases.getCompletionsForDay.execute(date)
-      } catch {
+      } catch (err) {
+        // Nur ein Verbindungsfehler bleibt still, alles andere (z. B. abgelehnter Key) wird angezeigt
+        if (!isNetworkError(err)) error.value = err instanceof Error ? err.message : 'Fehler beim Laden'
         return
       }
     } else {
@@ -191,9 +200,8 @@ export const useHabitStore = defineStore('habit', () => {
     }
     completedHabitIds.value = new Set(habitsCompletionsToday.value.map(c => c.habit_id))
 
-    await loadCompletionHistory()
-    if (!error.value) loadedDay.value = date
-    else if (isDayChange) error.value = null
+    // Erst wenn alles geladen ist, gilt der Tag als geladen, sonst versucht der nächste Takt es erneut
+    if (await loadCompletionHistory(isDayChange)) loadedDay.value = date
   }
 
   // Hält die Historie nach dem Ab- oder Anhaken aktuell, ohne alles neu zu laden
