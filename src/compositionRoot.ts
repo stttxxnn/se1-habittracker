@@ -3,12 +3,10 @@
 // welche Datenbank dahinter steckt.
 import type { InjectionKey } from 'vue'
 import type { HabitRepositoryPort } from '@/domain/Ports/Out/HabitRepositoryPort'
-import type { GetHabitQuery } from '@/domain/Ports/In/GetHabitQuery'
 import type { GetAllHabitsQuery } from '@/domain/Ports/In/GetAllHabitsQuery'
 import type { CreateHabitCommand } from '@/domain/Ports/In/CreateHabitCommand'
 import type { UpdateHabitCommand } from '@/domain/Ports/In/UpdateHabitCommand'
 import type { DeleteHabitCommand } from '@/domain/Ports/In/DeleteHabitCommand'
-import { GetHabitService } from '@/domain/Services/GetHabitService'
 import { GetAllHabitsService } from '@/domain/Services/GetAllHabitsService'
 import { CreateHabitService } from '@/domain/Services/CreateHabitService'
 import { UpdateHabitService } from '@/domain/Services/UpdateHabitService'
@@ -20,7 +18,6 @@ import { GetAllCompletionsService } from './domain/Services/GetAllCompletionsSer
 import { CalculateDailyProgressService } from './domain/Services/CalculateDailyProgressService'
 
 export interface HabitUseCases {
-  getHabit: GetHabitQuery
   getAllHabits: GetAllHabitsQuery
   createHabit: CreateHabitCommand
   updateHabit: UpdateHabitCommand
@@ -38,7 +35,6 @@ export const HABIT_USE_CASES: InjectionKey<HabitUseCases> = Symbol('HabitUseCase
 // Welcher Adapter benutzt wird, entscheidet der Aufrufer (main.ts oder ein Test).
 export function createHabitUseCases(repo: HabitRepositoryPort): HabitUseCases {
   return {
-    getHabit: new GetHabitService(repo),
     getAllHabits: new GetAllHabitsService(repo),
     createHabit: new CreateHabitService(repo),
     updateHabit: new UpdateHabitService(repo),

@@ -69,7 +69,7 @@ const selectedDayIndex = ref<number>(now.value.getDay())
 
 function selectDay(dayIndex: number) {
   selectedDayIndex.value = dayIndex
-  // CalendarView is not yet implemented — selection only highlights the chosen day
+  // Die Auswahl hebt den Tag bisher nur hervor
 }
 
 // ─── Habit-Filter: nur Habits für den heutigen Tag ──────────────────────────
