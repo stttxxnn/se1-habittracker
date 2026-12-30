@@ -4,13 +4,13 @@ import labels from '@/presentation/locales/en.json'
 import { useHabitStore } from '@/presentation/stores/habitStore'
 import { storeToRefs } from 'pinia'
 import BottomNav from '@/presentation/components/BottomNav.vue'
+import { habit_edit_route, habit_selection_edit_route } from '@/presentation/router'
 import DailyProgress from '@/presentation/components/DailyProgress.vue'
 import { isScheduledFor, isActive } from '@/domain/rules/habitSchedule'
 import { toIsoDate } from '@/domain/rules/calendarDay'
 import { isDayComplete } from '@/domain/rules/dailyChecklist'
 
 defineProps<{ currentView: string }>()
-const emit = defineEmits<{ changeView: [view: string] }>()
 
 type WeekDay = { id: number; label: string; dayIndex: number }
 type User = { id: number; name: string }
@@ -231,15 +231,17 @@ onMounted(async () => {
   }, 60_000)
 })
 
-function handleEdit(habit: import('@/domain/models/Habit').Habit) {
+/*function handleEdit(habit: import('@/domain/models/Habit').Habit) {
   habitStore.setHabitToEdit(habit)
-  emit('changeView', 'habitEdit')
+  //do not set here habit to edit,
+  //in change view get habit id and set THERE
 }
 
+  //
 function handleOpenEditSelection() {
   habitStore.clearHabitToEdit()
-  emit('changeView', 'habitEdit')
-}
+  habit_selection_edit_route();
+}*/
 
 // Beim Verlassen der View: Timer aufräumen
 onUnmounted(() => {
@@ -258,7 +260,7 @@ onUnmounted(() => {
           <p class="home-user-name">{{ user.name }}</p>
         </div>
       </div>
-      <button class="home-settings-button" type="button" @click="$emit('changeView', 'settings')">⚙</button>
+      <button class="home-settings-button" type="button" @click="$router.push({name:'settings'})">⚙</button>
     </header>
 
     <section class="home-stats">
@@ -308,7 +310,7 @@ onUnmounted(() => {
             <span v-if="currentStreakOf(habit.id) > 0" class="habit-streak"
               :title="`${currentStreakOf(habit.id)} ${labels.home.streak}`">🔥 {{ currentStreakOf(habit.id) }}</span>
           </span>
-          <button class="habit-action-btn" type="button" @click="handleEdit(habit)" title="Bearbeiten">✎</button>
+          <button class="habit-action-btn" type="button" @click="habit_edit_route(habit.id);" title="Bearbeiten">✎</button>
           <button class="habit-action-btn" type="button" @click="habitStore.deleteHabit(habit.id)"
             title="Löschen">×</button>
           <input type="checkbox" class="habit-checkbox" :checked="isHabitDone(habit.id)" :aria-label="habit.title"
@@ -350,15 +352,15 @@ onUnmounted(() => {
 
     <section class="app-card">
       <h2 class="app-section-title">{{ labels.home.habitManagement }}</h2>
-      <button class="app-action-button" type="button" @click="$emit('changeView', 'habitCreate')">⊞ {{
+      <button class="app-action-button" type="button" @click="$router.push({name: 'habit_create'})">⊞ {{
         labels.home.createHabit }}</button>
-      <button class="app-action-button" type="button" @click="handleOpenEditSelection">✎ {{ labels.home.editHabit
+      <button class="app-action-button" type="button" @click="habit_selection_edit_route()">✎ {{ labels.home.editHabit
       }}</button>
-      <button class="app-action-button" type="button" @click="$emit('changeView', 'habitDelete')">🗑 {{
+      <button class="app-action-button" type="button" @click="$router.push({name: 'habit_delete'})">🗑 {{
         labels.home.deleteHabit }}</button>
     </section>
 
-    <BottomNav :current-view="currentView" @changeView="$emit('changeView', $event)" />
+    <BottomNav/>
   </main>
 </template>
 

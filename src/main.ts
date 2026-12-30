@@ -6,6 +6,7 @@ import { SupabaseHabitAdapter } from '@/infrastructure/Adapter/SupabaseHabitAdap
 import { OfflineAwareHabitRepository } from '@/infrastructure/Adapter/OfflineAwareHabitRepository'
 import { createHabitUseCases, HABIT_USE_CASES } from '@/compositionRoot'
 import { OFFLINE_SYNC_STATUS } from '@/presentation/offlineSyncStatus'
+import { router } from '@/presentation/router'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -28,4 +29,5 @@ window.addEventListener('online', () => { void repository.flush() })
 void repository.flush()
 
 app.use(pinia)
+app.use(router)
 app.mount('#app')

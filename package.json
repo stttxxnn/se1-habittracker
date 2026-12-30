@@ -15,20 +15,21 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.43.0",
-    "pinia": "^2.1.7",
-    "vue": "^3.4.21"
+    "pinia": "^4.1.0",
+    "vue": "^3.4.21",
+    "vue-router": "^5.5.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^20.11.24",
-    "@vitejs/plugin-vue": "^5.0.4",
+    "@vitejs/plugin-vue": "^6.0.11",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
     "typescript": "^5.2.2",
     "typescript-eslint": "^8.75.0",
-    "vite": "^5.1.4",
-    "vitest": "^1.6.0",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.0",
     "vue-tsc": "^2.2.12"
   }
 }

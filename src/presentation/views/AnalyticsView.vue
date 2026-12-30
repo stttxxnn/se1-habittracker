@@ -7,16 +7,6 @@ import { isNewRecord as isRecord } from '@/domain/rules/streak'
 import { addDays } from '@/domain/rules/calendarDay'
 import { buildHeatmap, type HeatmapDay } from '@/domain/rules/heatmap'
 
-// Aktuell aktive View, um den passenden Tab in der Navigation hervorzuheben
-defineProps<{
-  currentView: string
-}>()
-
-// Event zum Wechseln zwischen Views
-defineEmits<{
-  changeView: [view: string]
-}>()
-
 const habitStore = useHabitStore()
 
 // Längste aktuelle Streak und höchster Rekord über alle Habits (Berechnung im Store/Domäne)
@@ -143,7 +133,7 @@ function heatmapTooltip(day: HeatmapDay): string {
     </section>
 
     <!-- Untere Navigation -->
-    <BottomNav :current-view="currentView" @changeView="$emit('changeView', $event)" />
+    <BottomNav/>
   </main>
 </template>
 
